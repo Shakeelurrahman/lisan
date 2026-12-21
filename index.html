@@ -172,6 +172,14 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 .li:hover{border-color:var(--em2)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--line)}
 .dot.ok{background:var(--good)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:12px;max-height:520px;overflow:auto;padding-right:4px}
+.qch{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;cursor:pointer;min-height:56px}
+.qch:hover{border-color:var(--em2)}
+.qn{width:32px;height:32px;display:grid;place-items:center;border:1.5px solid var(--gold);border-radius:50%;font-size:12px;font-weight:700}
+.qn{font-variant-numeric:tabular-nums}
+.vn{display:inline-grid;place-items:center;min-width:34px;height:34px;border:1.5px solid var(--gold);border-radius:50%;font-size:13px;font-weight:700;color:var(--gold);align-self:center}
+.ayah.playing{background:var(--goldbg);border-radius:12px}
+.tlx p{margin:.2em 0;max-width:75ch}.tlx .ur{font-size:1.02em}
 </style>
 <script>
 /* ===== CONTENT DATA ===== */
@@ -579,6 +587,71 @@ const TEXTS = [
 {id:'f-salah',kind:'Fiqh',title:'Who must pray',titleUr:'نماز کس پر فرض ہے',lines:[
  [["الصَّلَاةُ","نماز","Prayer",""],["فَرْضٌ","فرض ہے","is obligatory",""],["عَلَى","پر","upon",""],["كُلِّ","ہر","every",""],["مُسْلِمٍ","مسلمان","Muslim",""],["بَالِغٍ","بالغ","adult",""],["عَاقِلٍ","عاقل","sane",""]]
 ]},
+{id:'n3',kind:'Hadith',title:'Islam is built on five',titleUr:'اسلام کی بنیاد پانچ چیزوں پر',src:'40 Nawawī #3 · Bukhari 8, Muslim 16',lines:[
+ [["بُنِيَ","بنایا گیا","was built","ماضی مجہول (ب ن ي)"],["الْإِسْلَامُ","اسلام","Islam","نائب فاعل — مرفوع"],["عَلَى","پر","upon",""],["خَمْسٍ","پانچ (چیزوں)","five",""]],
+ [["شَهَادَةِ","گواہی","the testimony","بدل — مجرور"],["أَنْ","کہ","that",""],["لَا","نہیں","there is no","لا نفی جنس"],["إِلٰهَ","کوئی معبود","god","اسم لا — منصوب"],["إِلَّا","سوائے","except",""],["اللّٰهُ","اللہ کے","Allah",""]],
+ [["وَأَنَّ","اور یہ کہ","and that",""],["مُحَمَّدًا","محمد ﷺ","Muhammad","اسم أنّ — منصوب"],["رَسُولُ","رسول ہیں","is the Messenger","خبر أنّ — مرفوع"],["اللّٰهِ","اللہ کے","of Allah",""]],
+ [["وَإِقَامِ","اور قائم کرنا","and establishing","مصدر، باب افعال"],["الصَّلَاةِ","نماز کا","the prayer",""],["وَإِيتَاءِ","اور ادا کرنا","and giving","مصدر، باب افعال"],["الزَّكَاةِ","زکوٰۃ کا","zakah",""]],
+ [["وَحَجِّ","اور حج","and pilgrimage to",""],["الْبَيْتِ","بیت اللہ کا","the House",""],["وَصَوْمِ","اور روزے","and fasting",""],["رَمَضَانَ","رمضان کے","Ramadan","غیر منصرف: جر میں بھی زبر"]]
+]},
+{id:'n5',kind:'Hadith',title:'Innovation in religion is rejected',titleUr:'دین میں نئی بات مردود ہے',src:'40 Nawawī #5 · Bukhari 2697, Muslim 1718',lines:[
+ [["مَنْ","جو شخص","Whoever","شرطیہ"],["أَحْدَثَ","نئی بات نکالے","introduces","باب افعال (ح د ث)"],["فِي","میں","into",""],["أَمْرِنَا","ہمارے معاملے (دین)","our matter","ـنَا = ہمارا"],["هٰذَا","اس","this",""]],
+ [["مَا","وہ چیز جو","what",""],["لَيْسَ","نہیں ہے","is not",""],["مِنْهُ","اس میں سے","part of it",""],["فَهُوَ","تو وہ","then it is","فَـ جوابِ شرط"],["رَدٌّ","مردود ہے","rejected","مصدر بمعنی مفعول"]]
+]},
+{id:'n7',kind:'Hadith',title:'Religion is sincere counsel',titleUr:'دین خیر خواہی ہے',src:'40 Nawawī #7 · Muslim 55',lines:[
+ [["الدِّينُ","دین","The religion (is)","مبتدأ"],["النَّصِيحَةُ","خیر خواہی ہے","sincere counsel","خبر"]],
+ [["قُلْنَا","ہم نے کہا","We said","ـنَا = ہم"],["لِمَنْ؟","کس کے لیے؟","for whom?","لِـ + مَنْ"]],
+ [["قَالَ","آپ ﷺ نے فرمایا","He said",""],["لِلّٰهِ","اللہ کے لیے","for Allah",""],["وَلِكِتَابِهِ","اور اس کی کتاب کے لیے","and His Book","ـهِ = اس کی"],["وَلِرَسُولِهِ","اور اس کے رسول کے لیے","and His Messenger",""],["وَلِأَئِمَّةِ","اور ائمہ کے لیے","and the leaders","جمع إِمَام"],["الْمُسْلِمِينَ","مسلمانوں کے","of the Muslims",""],["وَعَامَّتِهِمْ","اور ان کے عام لوگوں کے لیے","and their common people","ـهِمْ = ان کے"]]
+]},
+{id:'n9',kind:'Hadith',title:'Avoid what is forbidden, do what you can',titleUr:'منع سے بچو، حکم پر بقدرِ استطاعت عمل کرو',src:'40 Nawawī #9 · Bukhari 7288, Muslim 1337',lines:[
+ [["مَا","جس چیز","What",""],["نَهَيْتُكُمْ","میں نے تمہیں منع کیا","I forbade you","ـتُ = میں، ـكُمْ = تمہیں"],["عَنْهُ","اس سے","from",""],["فَاجْتَنِبُوهُ","تو اس سے بچو","avoid it","امر جمع، باب افتعال + ـهُ"]],
+ [["وَمَا","اور جس چیز","and what",""],["أَمَرْتُكُمْ","میں نے تمہیں حکم دیا","I commanded you",""],["بِهِ","کا","with",""],["فَأْتُوا","تو کرو","then do","امر جمع (أَتَى)"],["مِنْهُ","اس میں سے","of it",""],["مَا","جتنا","as much as",""],["اسْتَطَعْتُمْ","تم استطاعت رکھو","you are able","باب استفعال، ـتُمْ = تم سب"]]
+]},
+{id:'n10',kind:'Hadith',title:'Allah is pure',titleUr:'اللہ پاک ہے',src:'40 Nawawī #10 · Muslim 1015',lines:[
+ [["إِنَّ","بے شک","Indeed",""],["اللّٰهَ","اللہ","Allah","اسم إنّ — منصوب"],["طَيِّبٌ","پاک ہے","is pure","خبر"],["لَا","نہیں","does not",""],["يَقْبَلُ","قبول کرتا","accept",""],["إِلَّا","مگر","except",""],["طَيِّبًا","پاک چیز","what is pure","مستثنیٰ — منصوب"]]
+]},
+{id:'n12',kind:'Hadith',title:'Leaving what does not concern you',titleUr:'لایعنی کو چھوڑنا',src:'40 Nawawī #12 · Tirmidhi 2317',lines:[
+ [["مِنْ","میں سے ہے","Part of",""],["حُسْنِ","خوبی","the excellence",""],["إِسْلَامِ","اسلام کی","of the Islam",""],["الْمَرْءِ","آدمی کے","of a person",""]],
+ [["تَرْكُهُ","اس کا چھوڑ دینا","is his leaving","مصدر + ـهُ"],["مَا","اس چیز کو جو","what",""],["لَا","نہیں","does not",""],["يَعْنِيهِ","اس سے متعلق ہو","concern him","ـهِ = اسے"]]
+]},
+{id:'n16',kind:'Hadith',title:'Do not become angry',titleUr:'غصہ نہ کرو',src:'40 Nawawī #16 · Bukhari 6116',lines:[
+ [["قَالَ","کہا","said",""],["رَجُلٌ","ایک آدمی نے","a man","فاعل"],["أَوْصِنِي","مجھے نصیحت کیجیے","advise me","امر، باب افعال + ـنِي = مجھے"]],
+ [["قَالَ","آپ ﷺ نے فرمایا","He said",""],["لَا","مت","do not","لا ناہیہ"],["تَغْضَبْ","غصہ کرو","become angry","نہی — مجزوم"]]
+]},
+{id:'n18',kind:'Hadith',title:'Fear Allah wherever you are',titleUr:'جہاں بھی ہو اللہ سے ڈرو',src:'40 Nawawī #18 · Tirmidhi 1987',lines:[
+ [["اتَّقِ","ڈرو","Be mindful of","امر، باب افتعال (و ق ي)"],["اللّٰهَ","اللہ سے","Allah",""],["حَيْثُمَا","جہاں کہیں","wherever",""],["كُنْتَ","تم ہو","you are","ـتَ = تم"]],
+ [["وَأَتْبِعِ","اور پیچھے لاؤ","and follow up","امر، باب افعال"],["السَّيِّئَةَ","برائی کے","the bad deed",""],["الْحَسَنَةَ","نیکی","with a good deed",""],["تَمْحُهَا","وہ اسے مٹا دے گی","it will erase it","جوابِ امر — مجزوم"]],
+ [["وَخَالِقِ","اور برتاؤ کرو","and treat","امر، باب مفاعلہ"],["النَّاسَ","لوگوں سے","people",""],["بِخُلُقٍ","اخلاق کے ساتھ","with character",""],["حَسَنٍ","اچھے","good","صفت"]]
+]},
+{id:'n34',kind:'Hadith',title:'Changing a wrong',titleUr:'برائی کو بدلنا',src:'40 Nawawī #34 · Muslim 49',lines:[
+ [["مَنْ","جو","Whoever",""],["رَأَى","دیکھے","sees",""],["مِنْكُمْ","تم میں سے","among you",""],["مُنْكَرًا","کوئی برائی","a wrong","مفعول"],["فَلْيُغَيِّرْهُ","تو اسے بدل دے","let him change it","لام امر، باب تفعیل + ـهُ"],["بِيَدِهِ","اپنے ہاتھ سے","with his hand",""]],
+ [["فَإِنْ","پھر اگر","Then if",""],["لَمْ","نہ","not",""],["يَسْتَطِعْ","طاقت رکھے","he is able","مجزوم، باب استفعال"],["فَبِلِسَانِهِ","تو اپنی زبان سے","then with his tongue",""]],
+ [["فَإِنْ","پھر اگر","Then if",""],["لَمْ","نہ","not",""],["يَسْتَطِعْ","طاقت رکھے","he is able",""],["فَبِقَلْبِهِ","تو اپنے دل سے","then with his heart",""]],
+ [["وَذٰلِكَ","اور یہ","and that",""],["أَضْعَفُ","سب سے کمزور","is the weakest","اسم تفضیل"],["الْإِيمَانِ","ایمان ہے","of faith",""]]
+]},
+{id:'n40',kind:'Hadith',title:'Be in this world like a stranger',titleUr:'دنیا میں اجنبی کی طرح رہو',src:'40 Nawawī #40 · Bukhari 6416',lines:[
+ [["كُنْ","ہو جاؤ","Be","امر (كَانَ)"],["فِي","میں","in",""],["الدُّنْيَا","دنیا","the world",""]],
+ [["كَأَنَّكَ","گویا تم","as though you are","كَأَنَّ + ـكَ"],["غَرِيبٌ","اجنبی ہو","a stranger",""],["أَوْ","یا","or",""],["عَابِرُ","گزرنے والے","a passer","اسم فاعل"],["سَبِيلٍ","راستے سے","along a path",""]]
+]},
+{id:'f-naqd',kind:'Fiqh',title:'What breaks wuḍūʾ (Ḥanafī, simplified)',titleUr:'نواقضِ وضو (حنفی)',lines:[
+ [["يَنْقُضُ","توڑ دیتا ہے","nullifies","مضارع"],["الْوُضُوءَ","وضو کو","wudu","مفعول"],["مَا","جو کچھ","whatever",""],["خَرَجَ","نکلے","exits",""],["مِنَ","سے","from",""],["السَّبِيلَيْنِ","دونوں راستوں","the two passages","تثنیہ — مجرور"]],
+ [["وَالدَّمُ","اور خون","and blood","معطوف — مرفوع"],["إِذَا","جب","when",""],["سَالَ","بہہ جائے","it flows",""]],
+ [["وَالْقَيْءُ","اور قے","and vomit",""],["مِلْءَ","بھر کر","filling",""],["الْفَمِ","منہ","the mouth",""]],
+ [["وَالنَّوْمُ","اور سونا","and sleep",""],["مُضْطَجِعًا","لیٹ کر","lying down","حال"]]
+]},
+{id:'f-shurut',kind:'Fiqh',title:'Conditions of prayer (simplified)',titleUr:'نماز کی شرائط',lines:[
+ [["شُرُوطُ","شرائط","The conditions","جمع شَرْط"],["الصَّلَاةِ","نماز کی","of prayer",""]],
+ [["الطَّهَارَةُ","پاکی","purity",""],["مِنَ","سے","from",""],["الْحَدَثِ","حدث (بے وضوئی)","ritual impurity",""],["وَالنَّجَسِ","اور نجاست","and filth",""]],
+ [["وَسَتْرُ","اور ڈھانپنا","and covering","مصدر"],["الْعَوْرَةِ","ستر کا","the ʿawrah",""]],
+ [["وَاسْتِقْبَالُ","اور رخ کرنا","and facing","مصدر، باب استفعال"],["الْقِبْلَةِ","قبلہ کی طرف","the qiblah",""]],
+ [["وَدُخُولُ","اور داخل ہونا","and the entry",""],["الْوَقْتِ","وقت کا","of the time",""],["وَالنِّيَّةُ","اور نیت","and intention",""]]
+]},
+{id:'f-faraid',kind:'Fiqh',title:'Obligations within prayer (Ḥanafī, simplified)',titleUr:'نماز کے فرائض (حنفی)',lines:[
+ [["فَرَائِضُ","فرائض","The obligations",""],["الصَّلَاةِ","نماز کے","of prayer",""]],
+ [["التَّحْرِيمَةُ","تکبیرِ تحریمہ","the opening takbīr",""],["وَالْقِيَامُ","اور قیام","and standing",""],["وَالْقِرَاءَةُ","اور قراءت","and recitation",""]],
+ [["وَالرُّكُوعُ","اور رکوع","and bowing",""],["وَالسُّجُودُ","اور سجدہ","and prostration",""]],
+ [["وَالْقُعُودُ","اور بیٹھنا","and sitting",""],["الْأَخِيرُ","آخری","the final","صفت"],["قَدْرَ","بقدر","for the length of","ظرف — منصوب"],["التَّشَهُّدِ","تشہد کے","the tashahhud",""]]
+]},
 {id:'u-simple',kind:'No ḥarakāt',title:'Reading without vowels',titleUr:'بغیر اعراب',lines:[
  [["دَخَلَ","داخل ہوا","entered",""],["الرَّجُلُ","آدمی","the man",""],["الْمَسْجِدَ","مسجد میں","the mosque",""],["وَجَلَسَ","اور بیٹھ گیا","and sat",""],["بِالْقُرْبِ","قریب","near",""],["مِنَ","سے","from",""],["الْبَابِ","دروازے کے","the door",""]],
  [["لَمْ","نہیں","did not",""],["يَذْهَبِ","گیا","go",""],["الطَّالِبُ","طالب علم","the student",""],["إِلَى","کی طرف","to",""],["الْمَدْرَسَةِ","اسکول","the school",""],["لِأَنَّهُ","کیونکہ وہ","because he",""],["كَانَ","تھا","was",""],["مَرِيضًا","بیمار","sick",""]]
@@ -870,7 +943,8 @@ function translitWord(w){
   }
   if(ch==='\u0651'){o+=last;continue}
   if(ch==='\u064E'){ // fatha
-   if(nx==='ا'&&nx2==='ل'&&i<=2){o+='a';continue}
+   if(nx==='ا'&&nx2==='ل'&&i<=2&&!/[\u064E\u064F\u0650]/.test(c[i+3]||'')){o+='a';continue}
+   if(nx==='ا'&&i<=2&&nx2&&!isH(nx2)&&nx2!=='ل'&&c[i+3]==='\u0652'){o+='a';i++;continue}
    if((nx==='ا'||nx==='ى')&&!isH(nx2||'')){o+='ā';i++;continue}
    o+='a';continue}
   if(ch==='\u064F'){
@@ -1087,7 +1161,7 @@ function navs(){const v=route();const a=(n,cls)=>`<a href="#${n[0]}" class="${v=
  $('#sideNav').innerHTML=NAV.map(n=>a(n)).join('');
  const more=['speak','path','progress','prefs'].includes(v);
  $('#botNav').innerHTML=NAV.slice(0,4).map(n=>a(n)).join('')+`<a href="#" data-act="more" class="${more?'on':''}">${IC.more}<span>More</span></a>`}
-function render(){navs();const v=route();sheet(false);VIEWS[v]();$('#view').querySelectorAll('[data-ptable],[data-vtable],[data-forms]').forEach(hydrate)}
+function render(){navs();const v=route();sheet(false);if(v!=='read')qStop();VIEWS[v]();$('#view').querySelectorAll('[data-ptable],[data-vtable],[data-forms]').forEach(hydrate)}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ===== sheet ===== */
@@ -1290,8 +1364,9 @@ function testOk(q,i){if(q.k==='rec'||q.k==='prod')return !!q.q.opts[i].ok;if(q.k
 
 /* ===== READ ===== */
 VIEWS.read=()=>{
+ if(RR.q){quranView();return}
  if(!RR.open){const kinds=[...new Set(TEXTS.map(t=>t.kind))];
-  $('#view').innerHTML=`<h2>Read <span class="ur" style="font-size:.6em">مطالعہ</span></h2><p class="mute">Tap any word for its meaning. Read once with meanings, then switch on <b>Test me</b> and read again without them.</p>${kinds.map(k=>`<h3 style="margin-top:20px">${esc(k)}</h3><div class="list">${TEXTS.filter(t=>t.kind===k).map(t=>`<button class="li" data-act="ropen" data-arg="${t.id}"><span><span class="dot ${S.textsRead[t.id]?'ok':''}"></span> <b>${esc(t.title)}</b> · <span class="ur small">${esc(t.titleUr)}</span>${t.src?`<br><span class="small mute">${esc(t.src)}</span>`:''}</span><span class="small mute">${S.textsRead[t.id]?'read '+S.textsRead[t.id]+'×':'›'}</span></button>`).join('')}</div>`).join('')}`;return}
+  $('#view').innerHTML=`<h2>Read <span class="ur" style="font-size:.6em">مطالعہ</span></h2><p class="mute">Tap any word for its meaning. Read once with meanings, then switch on <b>Test me</b> and read again without them.</p>${quranCard()}<h3 style="margin-top:22px">Hand-checked texts with grammar notes</h3>${kinds.map(k=>`<h4 style="margin:16px 0 8px">${esc(k)}</h4><div class="list">${TEXTS.filter(t=>t.kind===k).map(t=>`<button class="li" data-act="ropen" data-arg="${t.id}"><span><span class="dot ${S.textsRead[t.id]?'ok':''}"></span> <b>${esc(t.title)}</b> · <span class="ur small">${esc(t.titleUr)}</span>${t.src?`<br><span class="small mute">${esc(t.src)}</span>`:''}</span><span class="small mute">${S.textsRead[t.id]?'read '+S.textsRead[t.id]+'×':'›'}</span></button>`).join('')}</div>`).join('')}`;return}
  const t=TEXTS.find(x=>x.id===RR.open);const sh=S.settings.show;
  const allTxt=t.lines.map(l=>l.map(w=>w[0]).join(' ')).join(' ۝ ');
  $('#view').innerHTML=`<button class="btn sm" data-act="rclose">← All texts</button>
@@ -1305,6 +1380,62 @@ function wordFromText(li,wi){const t=TEXTS.find(x=>x.id===RR.open);const w=t.lin
  const id='c'+hid(w[0]);const inDeck=!!CMAP[id]||(vk&&CMAP['v'+hid(vk[0])]);
  sheet(`<div class="row"><span class="ar huge">${esc(w[0])}</span>${sayB(w[0])}</div>${gloss({ar:w[0],ur:w[1],en:w[2]})}${w[3]?`<p style="margin-top:10px"><b>Grammar:</b> <span>${esc(w[3])}</span></p>`:''}${vk?`<p class="small mute">Dictionary: <span class="ar">${esc(vk[0])}</span> — ${esc(vk[2])}${vk[1]?' · root '+esc(vk[1]):''}</p>`:''}<div class="row" style="margin-top:12px">${inDeck?'<span class="pill">In your flashcards</span>':`<button class="btn pri" data-act="radd" data-arg="${li}-${wi}">Add to my flashcards</button>`}</div>`);
  if(RR.test)VIEWS.read()}
+
+/* ===== QUR'AN (online, quran.com) ===== */
+const QAPI='https://api.quran.com/api/v4/',GITHUB_URL='https://shakeelurrahman.github.io/lisan/';
+const QMARKS=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+let QC=null,QCerr='',QR={ch:null,verses:[],page:0,total:1,loading:false,err:''},qAudio=null,qPlay=null;
+const pad3=n=>String(n).padStart(3,'0');
+const clean=t=>String(t||'').replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+async function qChapters(){if(QC)return QC;
+ try{const c=JSON.parse(localStorage.getItem(K+'qch')||'null');if(c&&c.length===114){QC=c;return QC}}catch(e){}
+ try{const j=await (await fetch(QAPI+'chapters?language=ur')).json();QC=j.chapters.map(c=>({id:c.id,ar:c.name_arabic,en:c.name_simple,ur:c.translated_name.name,n:c.verses_count,pl:c.revelation_place}));keep('qch',QC);return QC}
+ catch(e){QCerr=INC?'blocked':'offline';return null}}
+async function qLoad(){if(QR.loading||QR.page>=QR.total)return;QR.loading=true;QR.err='';const pg=QR.page+1,ch=QR.ch;
+ try{const base=`${QAPI}verses/by_chapter/${ch}?words=true&word_fields=text_uthmani&per_page=10&page=${pg}`;
+  const [a,b]=await Promise.all([fetch(base+'&language=ur&translations=234,20,831').then(r=>r.json()),fetch(base+'&language=en').then(r=>r.json())]);
+  if(QR.ch!==ch)return;
+  a.verses.forEach((v,i)=>{const ev=b.verses[i]||{words:[]};const ew={};ev.words.forEach(w=>ew[w.position]=w);
+   const tr=id=>clean((v.translations||[]).find(t=>t.resource_id===id)?.text);
+   QR.verses.push({n:v.verse_number,key:v.verse_key,tur:tr(234),ten:tr(20),tru:tr(831),words:v.words.filter(w=>w.char_type_name==='word').map(w=>({ar:w.text_uthmani,ur:clean(w.translation&&w.translation.text),en:clean(ew[w.position]&&ew[w.position].translation&&ew[w.position].translation.text),tr:w.transliteration&&w.transliteration.text,au:w.audio_url,pos:w.position}))})});
+  QR.page=pg;QR.total=a.pagination.total_pages;
+ }catch(e){QR.err=INC?'blocked':'offline'}
+ QR.loading=false;if(route()==='read'&&RR.q)VIEWS.read()}
+function qOpen(ch){QR={ch:+ch,verses:[],page:0,total:1,loading:false,err:''};RR.q=true;RR.open=null;RR.test=false;RR.known={};RR.har=true;qStop();S.quran={ch:+ch,n:1};saveState();render();scrollTo(0,0);qLoad()}
+const blockedMsg=()=>INC?`<p>The full Qur'an loads from quran.com, which Claude doesn't allow inside its pages. Open the web version of the app to use it: <a href="${GITHUB_URL}" target="_blank" rel="noopener">${GITHUB_URL}</a></p>`:`<p>Couldn't reach quran.com. Check your internet connection and try again.</p>`;
+function quranCard(){
+ if(!QC&&!QCerr){qChapters().then(()=>{if(route()==='read'&&!RR.open&&!RR.q)VIEWS.read()});return `<div class="card"><h3>The whole Qur'an, word by word</h3><p class="mute">Loading the list of sūrahs…</p></div>`}
+ if(!QC)return `<div class="card"><h3>The whole Qur'an, word by word</h3>${blockedMsg()}</div>`;
+ const q=(RR.qs||'').trim().toLowerCase();const list=QC.filter(c=>!q||String(c.id)===q||c.en.toLowerCase().includes(q)||c.ur.includes(RR.qs)||strip(c.ar).includes(strip(RR.qs||'')));
+ const last=S.quran&&QC[S.quran.ch-1];
+ return `<div class="card"><h3>The whole Qur'an, word by word</h3><p class="small mute">All 114 sūrahs with word-by-word Urdu and English, a recording of each word, and full translations. Text and translations from quran.com.</p>
+ ${last?`<button class="btn gold" data-act="qopen" data-arg="${last.id}" style="margin-bottom:10px">Continue: ${esc(last.en)} <span class="ar" style="font-size:1.2em">${esc(last.ar)}</span></button>`:''}
+ <input type="search" id="qsearch" data-act="qsearch" placeholder="Search a sūrah by name or number" value="${esc(RR.qs||'')}">
+ <div class="qgrid">${list.map(c=>`<button class="qch" data-act="qopen" data-arg="${c.id}"><span class="qn">${c.id}</span><span><b>${esc(c.en)}</b><br><span class="small mute">${c.n} āyāt · <span class="ur">${esc(c.ur)}</span></span></span><span class="ar" style="font-size:1.35em">${esc(c.ar)}</span></button>`).join('')}</div></div>`}
+function quranView(){const c=QC&&QC[QR.ch-1];const sh=S.settings.show;
+ let h=`<button class="btn sm" data-act="qclose">← All texts</button><div class="card" style="margin-top:12px"><span class="pill">Qur'an · Sūrah ${QR.ch}</span>${c?` <span class="small mute">${c.n} āyāt · ${c.pl==='makkah'?'Makkī':'Madanī'}</span>`:''}
+ <h2 style="margin-top:8px">${c?esc(c.en):'Sūrah '+QR.ch} <span class="ar" style="font-size:.9em">${c?esc(c.ar):''}</span></h2>${c?`<p class="ur">${esc(c.ur)}</p>`:''}
+ <div class="row"><button class="btn sm ${RR.har?'pri':''}" data-act="rhar">Ḥarakāt ${RR.har?'on':'off'}</button><button class="btn sm ${RR.gl&&!RR.test?'pri':''}" data-act="rgl">Meanings ${RR.gl&&!RR.test?'shown':'hidden'}</button><button class="btn sm ${RR.test?'gold':''}" data-act="rtest">Test me</button><button class="btn sm ${qPlay?'gold':''}" data-act="qplayall">${IC.spk} ${qPlay?'Stop recitation':'Recite from here'}</button></div>`;
+ if(QR.ch!==1&&QR.ch!==9)h+=`<p class="ar" style="text-align:center;font-size:calc(1.9em*var(--ar));margin:14px 0 0">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`;
+ h+=QR.verses.map((v,vi)=>`<div class="line ayah ${qPlay&&qPlay.vi===vi?'playing':''}" id="ay${vi}"><div class="words">${v.words.map((w,wi)=>`<button class="w ${RR.known&&RR.known[vi+'-'+wi]?'known':''}" data-act="qword" data-arg="${vi}-${wi}"><span class="ar">${esc(RR.har?w.ar:w.ar.replace(QMARKS,''))}</span>${RR.gl&&!RR.test?`${sh.ur?`<span class="gu">${esc(w.ur)}</span>`:''}${sh.en?`<span class="g">${esc(w.en)}</span>`:''}`:''}</button>`).join('')}<span class="vn">${v.n}</span><button class="say" data-act="qplay" data-arg="${vi}" aria-label="Recite āyah ${v.n}" title="Recite āyah ${v.n}">${IC.spk}</button></div>
+ ${RR.test?'':`<div class="tlx">${sh.ur&&v.tur?`<p class="ur">${esc(v.tur)}</p>`:''}${sh.ru&&v.tru?`<p class="ru">${esc(v.tru)}</p>`:''}${sh.en&&v.ten?`<p>${esc(v.ten)}</p>`:''}</div>`}</div>`).join('');
+ if(QR.err)h+=blockedMsg();
+ else if(QR.loading)h+=`<p class="mute">Loading āyāt…</p>`;
+ else if(QR.page<QR.total)h+=`<button class="btn" data-act="qmore" style="margin-top:12px">Load more āyāt</button>`;
+ if(QR.verses.length)h+=`<div class="row" style="margin-top:16px"><button class="btn pri" data-act="qdone">I've read this — count it</button><span class="small mute">Urdu: Fateh Muhammad Jalandhari · Roman Urdu: Maududi · English: Saheeh International</span></div>`;
+ $('#view').innerHTML=h+'</div>'}
+function qStop(){if(qAudio){try{qAudio.pause()}catch(e){}}qPlay=null}
+function qAudioPlay(url,onend){qStop();try{qAudio=qAudio||new Audio();qAudio.src=url;qAudio.onended=onend||null;qAudio.onerror=()=>{toast('Audio could not load');qStop();if(route()==='read')VIEWS.read()};const p=qAudio.play();if(p&&p.catch)p.catch(()=>{})}catch(e){toast('Audio not available here')}}
+const verseUrl=(ch,n)=>`https://verses.quran.com/Alafasy/mp3/${pad3(ch)}${pad3(n)}.mp3`;
+function qPlayFrom(vi,all){const v=QR.verses[vi];if(!v){qStop();VIEWS.read();return}
+ S.quran={ch:QR.ch,n:v.n};
+ qAudioPlay(verseUrl(QR.ch,v.n),all?()=>{const nx=vi+1;if(nx>=QR.verses.length&&QR.page<QR.total){qLoad().then(()=>qPlayFrom(nx,true))}else if(nx<QR.verses.length)qPlayFrom(nx,true);else{qStop();VIEWS.read()}}:()=>{qPlay=null;VIEWS.read()});
+ qPlay={vi,all};VIEWS.read();const el=document.getElementById('ay'+vi);if(el&&all)el.scrollIntoView({block:'center',behavior:'smooth'})}
+function qWord(vi,wi){const v=QR.verses[vi],w=v.words[wi];if(RR.test){RR.known=RR.known||{};RR.known[vi+'-'+wi]=1;VIEWS.read()}
+ const id='q'+hid(strip(w.ar));const inDeck=!!CMAP[id];
+ sheet(`<div class="row"><span class="ar huge">${esc(w.ar)}</span><button class="say" data-act="qwaud" data-arg="${vi}-${wi}" aria-label="Hear the recited word" title="Hear the recited word">${IC.spk}</button></div><p class="small mute">Āyah ${esc(v.key)}, word ${w.pos}</p>${gloss({ar:w.ar,tr:w.tr,ur:w.ur,en:w.en})}
+ <p class="small" style="margin-top:10px"><a href="https://corpus.quran.com/wordmorphology.jsp?location=(${QR.ch}:${v.n}:${w.pos})" target="_blank" rel="noopener">Root, form and grammar of this word on corpus.quran.com ›</a></p>
+ <div class="row" style="margin-top:12px">${inDeck?'<span class="pill">In your flashcards</span>':`<button class="btn pri" data-act="qadd" data-arg="${vi}-${wi}">Add to my flashcards</button>`}</div>`)}
 
 /* ===== SPEAK ===== */
 const QA=[["كَيْفَ حَالُكَ؟","أَنَا بِخَيْرٍ، اَلْحَمْدُ لِلّٰهِ","بخير"],["مَا اسْمُكَ؟","اِسْمِي ...","اسمي"],["مِنْ أَيْنَ أَنْتَ؟","أَنَا مِنْ بَاكِسْتَانَ","من"],["مَاذَا تَعْمَلُ؟","أَنَا مُعَلِّمٌ / أَنَا مُهَنْدِسٌ","انا"],["أَيْنَ تَسْكُنُ؟","أَسْكُنُ فِي ...","اسكن"],["لِمَاذَا تَتَعَلَّمُ الْعَرَبِيَّةَ؟","أَتَعَلَّمُ الْعَرَبِيَّةَ لِأَفْهَمَ الْقُرْآنَ","لافهم"],["مَاذَا قَرَأْتَ الْيَوْمَ؟","قَرَأْتُ سُورَةَ ...","قرات"]];
@@ -1387,7 +1518,7 @@ function applyPrefs(){document.documentElement.style.setProperty('--ar',S.settin
 /* ===== actions ===== */
 const A={
  more:()=>sheet(`<h3>More</h3><div class="list">${NAV.slice(4).map(n=>`<a class="li" href="#${n[0]}" style="text-decoration:none;color:inherit"><span>${n[1]} · <span class="ur small">${n[2]}</span></span><span>›</span></a>`).join('')}</div>`),
- step:a=>{if(a==='lesson'){go('learn',{tab:'lessons',open:curLesson().id});return}if(a==='read'){RR.open=null;go('read');return}if(a==='out'){PR.wq=null;go(Math.random()<.5?'speak':'practice',Math.random()<.5?'write':'sent');return}PR.tenses=null;go('practice',a)},
+ step:a=>{if(a==='lesson'){go('learn',{tab:'lessons',open:curLesson().id});return}if(a==='read'){RR.open=null;RR.q=false;go('read');return}if(a==='out'){PR.wq=null;go(Math.random()<.5?'speak':'practice',Math.random()<.5?'write':'sent');return}PR.tenses=null;go('practice',a)},
  ltab:a=>{LR.tab=a;LR.open=null;render()},lopen:a=>{LR.open=a;render();scrollTo(0,0)},lclose:()=>{LR.open=null;render()},
  ldone:a=>{S.lessons[a]=ymd();bump('lesson');upd('nahw',true,0.5);render();toast('Lesson complete')},
  ldrill:a=>{const L=LESSONS.find(l=>l.id===a);if(!S.lessons[a]&&T().lesson<1)bump('lesson');S.lessons[a]=S.lessons[a]||ymd();saveState();if(L.drill.gaps){go('practice','gaps');return}PR.stage=L.drill.stage;PR.tenses=L.drill.tenses||null;PR.cq=null;go('practice','conj')},
@@ -1413,8 +1544,16 @@ const A={
  tstart:()=>{PR._stage=PR.stage;PR.test=makeTest();testView()},
  tans:a=>{const T_=PR.test;if(T_.ans!==null)return;T_.ans=+a;const q=T_.qs[T_.i];const ok=testOk(q,+a);T_.res.push({s:q.skill,ok});testView()},
  tnext:()=>{PR.test.i++;PR.test.ans=null;testView()},tdone:()=>{PR.test=null;testView()},
- ropen:a=>{RR.open=a;RR.har=TEXTS.find(t=>t.id===a).kind!=='No ḥarakāt';RR.test=false;RR.known={};render();scrollTo(0,0)},rclose:()=>{RR.open=null;render()},
- rhar:()=>{RR.har=!RR.har;VIEWS.read()},rgl:()=>{RR.gl=!RR.gl;RR.test=false;VIEWS.read()},rtest:()=>{RR.test=!RR.test;RR.known={};VIEWS.read()},
+ ropen:a=>{RR.q=false;qStop();RR.open=a;RR.har=TEXTS.find(t=>t.id===a).kind!=='No ḥarakāt';RR.test=false;RR.known={};render();scrollTo(0,0)},rclose:()=>{RR.open=null;RR.q=false;render()},
+ rhar:()=>{RR.har=!RR.har;VIEWS.read()},
+ qopen:a=>qOpen(a),qclose:()=>{qStop();RR.q=false;render()},qmore:()=>qLoad(),
+ qplay:a=>{const vi=+a;if(qPlay&&qPlay.vi===vi&&!qPlay.all){qStop();VIEWS.read();return}qPlayFrom(vi,false)},
+ qplayall:()=>{if(qPlay){qStop();VIEWS.read();return}const el=[...document.querySelectorAll('.ayah')].find(e=>e.getBoundingClientRect().bottom>80);qPlayFrom(el?+el.id.slice(2):0,true)},
+ qword:a=>{const [v,w]=a.split('-').map(Number);qWord(v,w)},
+ qwaud:a=>{const [v,w]=a.split('-').map(Number);const x=QR.verses[v].words[w];if(x.au)qAudioPlay('https://audio.qurancdn.com/'+x.au)},
+ qadd:a=>{const [v,w]=a.split('-').map(Number);const x=QR.verses[v].words[w];const c={id:'q'+hid(strip(x.ar)),ar:x.ar,ur:x.ur,en:x.en,ru:'',tr:x.tr,tag:'r',note:'Qur\'an '+QR.verses[v].key};if(!CMAP[c.id]){S.custom.push(c);buildCards();saveState()}sheet(false);toast('Added to your flashcards')},
+ qdone:()=>{const k='q'+QR.ch;S.textsRead[k]=(S.textsRead[k]||0)+1;S.quran={ch:QR.ch,n:QR.verses[QR.verses.length-1].n};bump('read');upd('context',true,RR.test?1.5:0.8);upd('vocab',true,0.3);toast('Counted — well done')},
+ qsearch:(a,el)=>{RR.qs=el.value;const st=el.selectionStart;VIEWS.read();const n=$('#qsearch');if(n){n.focus();try{n.setSelectionRange(st,st)}catch(e){}}},rgl:()=>{RR.gl=!RR.gl;RR.test=false;VIEWS.read()},rtest:()=>{RR.test=!RR.test;RR.known={};VIEWS.read()},
  rword:a=>{const [l,w]=a.split('-').map(Number);wordFromText(l,w)},
  radd:a=>{const [l,w]=a.split('-').map(Number);const t=TEXTS.find(x=>x.id===RR.open);const x=t.lines[l][w];const c={id:'c'+hid(x[0]),ar:x[0],ur:x[1],en:x[2],ru:'',tag:'r',note:x[3]||''};S.custom.push(c);buildCards();saveState();sheet(false);toast('Added to your flashcards')},
  rdone:()=>{const t=TEXTS.find(x=>x.id===RR.open);S.textsRead[t.id]=(S.textsRead[t.id]||0)+1;bump('read');const k=t.kind==='Hadith'?'hadith':t.kind==='Fiqh'?'fiqh':'context';upd(k,true,RR.test?1.5:0.8);if(t.kind==='No ḥarakāt')upd('context',true,1);toast('Counted — well done');RR.open=null;render()},
@@ -1444,12 +1583,12 @@ const A={
 document.addEventListener('click',e=>{
  const s=e.target.closest('[data-say]');if(s){e.preventDefault();say(s.dataset.say,s.dataset.lang||'ar',s);return}
  const el=e.target.closest('[data-act]');if(!el)return;const act=el.dataset.act;
- if(['show','arsize','npd','autoplay','voice','vrate','cstage','vsel','tsel','wsearch','road'].includes(act))return;
+ if(['show','arsize','npd','autoplay','voice','vrate','cstage','vsel','tsel','wsearch','road','qsearch'].includes(act))return;
  if(act==='more'||el.tagName==='BUTTON'||el.tagName==='A')e.preventDefault();
  if(act==='sprec'){startDict();return}
  A[act]&&A[act](el.dataset.arg,el)});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-act]');if(!el)return;const act=el.dataset.act;if(['show','arsize','npd','autoplay','voice','cstage','vsel','tsel','road','vrate'].includes(act))A[act](el.dataset.arg,el)});
-document.addEventListener('input',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.dataset.act==='wsearch')A.wsearch(null,el);if(el.dataset.act==='arsize')A.arsize(null,el);if(el.id==='ctype'&&PR.cq)PR.cq.typed=el.value;if(el.id==='wtxt'&&PR.wq)PR.wq.typed=el.value});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.dataset.act==='wsearch')A.wsearch(null,el);if(el.dataset.act==='qsearch')A.qsearch(null,el);if(el.dataset.act==='arsize')A.arsize(null,el);if(el.id==='ctype'&&PR.cq)PR.cq.typed=el.value;if(el.id==='wtxt'&&PR.wq)PR.wq.typed=el.value});
 document.addEventListener('keydown',e=>{if(route()!=='practice'||PR.tab!=='cards'||!CQ||!CQ.cur)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
  if(e.key===' '&&!CQ.show){e.preventDefault();A.flip()}else if(CQ.show&&['1','2','3','4'].includes(e.key))rate(+e.key)});
 
