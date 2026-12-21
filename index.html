@@ -789,6 +789,307 @@ const SKILLS0 = {
  production:{v:20,t:'Producing Arabic',tu:'عربی بنانا'},
  speaking:{v:10,t:'Speaking & listening',tu:'بول چال'}
 };
+/* Reading ladder. Each line: word|urdu|english(|note) • word… ## Urdu ## English (## source) */
+const LADDER_META=[
+ null,
+ {t:'First sentences: "this is…"',tu:'پہلے جملے',focus:'Nominal sentence (مبتدأ + خبر), هٰذَا / ذٰلِكَ, tanwīn'},
+ {t:'Where and whose',tu:'کہاں اور کس کا',focus:'Prepositions, adjectives, iḍāfa, attached pronouns'},
+ {t:'Past-tense sentences',tu:'ماضی کے جملے',focus:'Past verb endings: ـتُ ـنَا ـوا ـتْ'},
+ {t:'Present tense and negation',tu:'مضارع اور نفی',focus:'أ ن ي ت prefixes, لا · لم · لن · ما, سَـ / سوف'},
+ {t:'Commands, duʿās and the passive',tu:'امر، دعائیں اور مجہول',focus:'Imperative, prohibition, فُعِلَ / يُفْعَلُ'},
+ {t:'إنّ, كان, relatives and comparison',tu:'إنّ، كان، اسم موصول، تفضیل',focus:'Case changes after إنّ and كان, الذي / التي / ما, أَفْعَل'},
+ {t:'Short Qur\'anic āyāt',tu:'قرآن کی مختصر آیات',focus:'Real Qur\'anic sentences built from levels 1–6'},
+ {t:'Short ḥadīth',tu:'مختصر احادیث',focus:'Prophetic sayings, verb forms II–X, conditionals'},
+ {t:'Fiqh rules and legal maxims',tu:'فقہی احکام اور قواعد',focus:'Fiqh vocabulary: يَجِبُ، يُسَنُّ، يُكْرَهُ، يَصِحُّ، يَبْطُلُ'},
+ {t:'Connected prose without ḥarakāt',tu:'بغیر اعراب کی عبارت',focus:'Longer sentences, classical matn, reading without vowel marks'}
+];
+const LADDER={};
+LADDER[1]=`هٰذَا|یہ|this • كِتَابٌ|ایک کتاب ہے|is a book ## یہ ایک کتاب ہے ## This is a book
+هٰذَا|یہ|this • بَيْتٌ|ایک گھر ہے|is a house ## یہ ایک گھر ہے ## This is a house
+هٰذِهِ|یہ (مؤنث)|this (f.)|هٰذِهِ for feminine nouns • مَدْرَسَةٌ|ایک مدرسہ ہے|is a school ## یہ ایک مدرسہ ہے ## This is a school
+ذٰلِكَ|وہ|that • مَسْجِدٌ|ایک مسجد ہے|is a mosque ## وہ ایک مسجد ہے ## That is a mosque
+تِلْكَ|وہ (مؤنث)|that (f.) • شَجَرَةٌ|ایک درخت ہے|is a tree ## وہ ایک درخت ہے ## That is a tree
+هٰذَا|یہ|this • قَلَمٌ|ایک قلم ہے|is a pen ## یہ ایک قلم ہے ## This is a pen
+الْبَيْتُ|گھر|the house|مبتدأ — مرفوع • كَبِيرٌ|بڑا ہے|is big|خبر — مرفوع ## گھر بڑا ہے ## The house is big
+الْمَسْجِدُ|مسجد|the mosque • قَرِيبٌ|قریب ہے|is near ## مسجد قریب ہے ## The mosque is near
+الْمَاءُ|پانی|the water • بَارِدٌ|ٹھنڈا ہے|is cold ## پانی ٹھنڈا ہے ## The water is cold
+الْبَابُ|دروازہ|the door • مَفْتُوحٌ|کھلا ہے|is open|اسم مفعول ## دروازہ کھلا ہے ## The door is open
+الْكِتَابُ|کتاب|the book • جَدِيدٌ|نئی ہے|is new ## کتاب نئی ہے ## The book is new
+الْجَوُّ|موسم|the weather • حَارٌّ|گرم ہے|is hot ## موسم گرم ہے ## The weather is hot
+اللّٰهُ|اللہ|Allah • أَكْبَرُ|سب سے بڑا ہے|is the Greatest|اسم تفضیل ## اللہ سب سے بڑا ہے ## Allah is the Greatest
+اللّٰهُ|اللہ|Allah • رَبُّنَا|ہمارا رب ہے|is our Lord|ـنَا = ہمارا ## اللہ ہمارا رب ہے ## Allah is our Lord
+أَنَا|میں|I • طَالِبٌ|طالب علم ہوں|am a student ## میں طالب علم ہوں ## I am a student
+أَنْتَ|تم|you • مُعَلِّمٌ|استاد ہو|are a teacher ## تم استاد ہو ## You are a teacher
+هُوَ|وہ|he • مُسْلِمٌ|مسلمان ہے|is a Muslim ## وہ مسلمان ہے ## He is a Muslim
+هِيَ|وہ (عورت)|she • مُسْلِمَةٌ|مسلمان ہے|is a Muslim (f.)|ـةٌ = مؤنث ## وہ مسلمان (عورت) ہے ## She is a Muslim
+نَحْنُ|ہم|we • إِخْوَةٌ|بھائی ہیں|are brothers|جمع أَخ ## ہم بھائی ہیں ## We are brothers
+الصَّبْرُ|صبر|patience • جَمِيلٌ|خوبصورت ہے|is beautiful ## صبر خوبصورت ہے ## Patience is beautiful
+الطَّالِبُ|طالب علم|the student • مُجْتَهِدٌ|محنتی ہے|is hard-working|اسم فاعل، باب افتعال ## طالب علم محنتی ہے ## The student is hard-working
+الرَّجُلُ|آدمی|the man • صَالِحٌ|نیک ہے|is righteous ## آدمی نیک ہے ## The man is righteous
+الْمَرْأَةُ|عورت|the woman • صَالِحَةٌ|نیک ہے|is righteous (f.) ## عورت نیک ہے ## The woman is righteous
+الْقُرْآنُ|قرآن|the Qur'an • كِتَابُ|کتاب ہے|is the Book|مضاف • اللّٰهِ|اللہ کی|of Allah|مضاف الیہ — مجرور ## قرآن اللہ کی کتاب ہے ## The Qur'an is the Book of Allah
+مَا|کیا|what • هٰذَا؟|ہے یہ؟|is this? ## یہ کیا ہے؟ ## What is this?
+مَنْ|کون|who • أَنْتَ؟|ہو تم؟|are you? ## تم کون ہو؟ ## Who are you?
+أَيْنَ|کہاں|where • الْكِتَابُ؟|ہے کتاب؟|is the book? ## کتاب کہاں ہے؟ ## Where is the book?
+هَلْ|کیا|(question) • الْمَسْجِدُ|مسجد|the mosque • بَعِيدٌ؟|دور ہے؟|is far? ## کیا مسجد دور ہے؟ ## Is the mosque far?`;
+
+LADDER[2]=`الْكِتَابُ|کتاب|the book • عَلَى|پر|on • الْمَكْتَبِ|میز|the desk|مجرور ## کتاب میز پر ہے ## The book is on the desk
+الطَّالِبُ|طالب علم|the student • فِي|میں|in • الْفَصْلِ|کلاس|the classroom ## طالب علم کلاس میں ہے ## The student is in the classroom
+الْمُعَلِّمُ|استاد|the teacher • فِي|میں|in • الْمَسْجِدِ|مسجد|the mosque ## استاد مسجد میں ہے ## The teacher is in the mosque
+الْمَاءُ|پانی|the water • فِي|میں|in • الْكُوبِ|گلاس|the glass ## پانی گلاس میں ہے ## The water is in the glass
+بَيْتٌ|ایک گھر|a house • كَبِيرٌ|بڑا|big|صفت ## ایک بڑا گھر ## A big house
+رَجُلٌ|ایک آدمی|a man • صَالِحٌ|نیک|righteous|صفت ## ایک نیک آدمی ## A righteous man
+الْبَيْتُ|گھر|the house • الْكَبِيرُ|بڑا|big|صفت — ال کے ساتھ • قَرِيبٌ|قریب ہے|is near|خبر ## بڑا گھر قریب ہے ## The big house is near
+كِتَابُ|کتاب|the book|مضاف • الطَّالِبِ|طالب علم کی|of the student|مضاف الیہ • جَدِيدٌ|نئی ہے|is new ## طالب علم کی کتاب نئی ہے ## The student's book is new
+بَابُ|دروازہ|the door • الْمَسْجِدِ|مسجد کا|of the mosque • مَفْتُوحٌ|کھلا ہے|is open ## مسجد کا دروازہ کھلا ہے ## The mosque's door is open
+بَيْتُ|گھر|the House • اللّٰهِ|اللہ کا|of Allah • فِي|میں|in • مَكَّةَ|مکہ|Makkah|غیر منصرف ## اللہ کا گھر مکہ میں ہے ## The House of Allah is in Makkah
+اسْمِي|میرا نام|my name|ـِي = میرا • أَحْمَدُ|احمد ہے|is Ahmad ## میرا نام احمد ہے ## My name is Ahmad
+كِتَابِي|میری کتاب|my book • عَلَى|پر|on • الطَّاوِلَةِ|میز|the table ## میری کتاب میز پر ہے ## My book is on the table
+بَيْتُهُ|اس کا گھر|his house|ـهُ = اس کا • بَعِيدٌ|دور ہے|is far ## اس کا گھر دور ہے ## His house is far
+أُمُّهَا|اس کی ماں|her mother|ـهَا = اس (عورت) کی • مُعَلِّمَةٌ|استانی ہے|is a teacher (f.) ## اس کی ماں استانی ہے ## Her mother is a teacher
+رَبُّكُمْ|تمہارا رب|your Lord|ـكُمْ = تمہارا • وَاحِدٌ|ایک ہے|is One ## تمہارا رب ایک ہے ## Your Lord is One
+دِينُنَا|ہمارا دین|our religion • الْإِسْلَامُ|اسلام ہے|is Islam ## ہمارا دین اسلام ہے ## Our religion is Islam
+الْمَسْجِدُ|مسجد|the mosque • بَيْنَ|درمیان|between • الْبَيْتِ|گھر|the house • وَالْمَدْرَسَةِ|اور مدرسے کے|and the school ## مسجد گھر اور مدرسے کے درمیان ہے ## The mosque is between the house and the school
+الْقَلَمُ|قلم|the pen • مَعَ|کے پاس|with • الطَّالِبِ|طالب علم|the student ## قلم طالب علم کے پاس ہے ## The pen is with the student
+الصَّلَاةُ|نماز|the prayer • بَعْدَ|بعد|after • الْأَذَانِ|اذان کے|the adhan ## نماز اذان کے بعد ہے ## The prayer is after the adhan
+الْفَجْرُ|فجر|Fajr • قَبْلَ|پہلے|before • الشُّرُوقِ|طلوعِ آفتاب سے|sunrise ## فجر طلوع آفتاب سے پہلے ہے ## Fajr is before sunrise
+عِنْدِي|میرے پاس|I have|خبر مقدم • كِتَابٌ|ایک کتاب ہے|a book|مبتدأ مؤخر ## میرے پاس ایک کتاب ہے ## I have a book
+لَهُ|اس کا (ہے)|he has • أَخٌ|ایک بھائی|a brother • وَأُخْتٌ|اور ایک بہن|and a sister ## اس کا ایک بھائی اور ایک بہن ہے ## He has a brother and a sister
+فِي|میں|in • الْبَيْتِ|گھر|the house • رَجُلٌ|ایک آدمی ہے|there is a man ## گھر میں ایک آدمی ہے ## There is a man in the house
+هٰذَا|یہ|this • بَيْتُ|گھر ہے|is the house • الْمُعَلِّمِ|استاد کا|of the teacher ## یہ استاد کا گھر ہے ## This is the teacher's house
+هٰذِهِ|یہ|this • سَيَّارَةُ|گاڑی ہے|is the car • أَبِي|میرے والد کی|of my father ## یہ میرے والد کی گاڑی ہے ## This is my father's car
+الْمُسْلِمُونَ|مسلمان|the Muslims|جمع مذکر سالم • إِخْوَةٌ|بھائی بھائی ہیں|are brothers ## مسلمان بھائی بھائی ہیں ## Muslims are brothers
+الطُّلَّابُ|طلبہ|the students|جمع طَالِب • فِي|میں|in • الْمَدْرَسَةِ|مدرسے|the school ## طلبہ مدرسے میں ہیں ## The students are in the school
+الْبِنْتُ|لڑکی|the girl • الصَّغِيرَةُ|چھوٹی|little|صفت مؤنث • فِي|میں|in • الْبَيْتِ|گھر|the house ## چھوٹی بچی گھر میں ہے ## The little girl is in the house`;
+
+LADDER[3]=`ذَهَبَ|گیا|went|ماضی — هُوَ • الطَّالِبُ|طالب علم|the student|فاعل • إِلَى|کی طرف|to • الْمَدْرَسَةِ|مدرسے|the school ## طالب علم مدرسے گیا ## The student went to school
+جَلَسَ|بیٹھا|sat • الْمُعَلِّمُ|استاد|the teacher • عَلَى|پر|on • الْكُرْسِيِّ|کرسی|the chair ## استاد کرسی پر بیٹھا ## The teacher sat on the chair
+كَتَبْتُ|میں نے لکھا|I wrote|ـتُ = میں • الدَّرْسَ|سبق|the lesson|مفعول — منصوب ## میں نے سبق لکھا ## I wrote the lesson
+قَرَأْنَا|ہم نے پڑھا|we read|ـنَا = ہم • الْقُرْآنَ|قرآن|the Qur'an ## ہم نے قرآن پڑھا ## We read the Qur'an
+خَرَجُوا|وہ نکلے|they went out|ـُوا = وہ سب • مِنَ|سے|from • الْبَيْتِ|گھر|the house ## وہ گھر سے نکلے ## They went out of the house
+دَخَلَتْ|داخل ہوئی|entered|ـَتْ = وہ (عورت) • فَاطِمَةُ|فاطمہ|Fatimah|غیر منصرف • الْبَيْتَ|گھر میں|the house ## فاطمہ گھر میں داخل ہوئی ## Fatimah entered the house
+فَتَحَ|کھولا|opened • الرَّجُلُ|آدمی نے|the man • الْبَابَ|دروازہ|the door ## آدمی نے دروازہ کھولا ## The man opened the door
+شَرِبْتُ|میں نے پیا|I drank • الْمَاءَ|پانی|the water ## میں نے پانی پیا ## I drank the water
+أَكَلْنَا|ہم نے کھایا|we ate • الطَّعَامَ|کھانا|the food ## ہم نے کھانا کھایا ## We ate the food
+سَمِعْتُ|میں نے سنی|I heard • الْأَذَانَ|اذان|the adhan ## میں نے اذان سنی ## I heard the adhan
+رَجَعَ|لوٹے|returned • أَبِي|میرے والد|my father • مِنَ|سے|from • السُّوقِ|بازار|the market ## میرے والد بازار سے لوٹے ## My father returned from the market
+صَلَّيْنَا|ہم نے پڑھی|we prayed|باب تفعیل، ـنَا • الْفَجْرَ|فجر|Fajr • فِي|میں|in • الْمَسْجِدِ|مسجد|the mosque ## ہم نے فجر مسجد میں پڑھی ## We prayed Fajr in the mosque
+هَلْ|کیا|(question) • كَتَبْتَ|تم نے لکھا|did you write|ـتَ = تم • الدَّرْسَ؟|سبق؟|the lesson? ## کیا تم نے سبق لکھا؟ ## Did you write the lesson?
+نَعَمْ|ہاں|yes • كَتَبْتُهُ|میں نے اسے لکھا|I wrote it|ـتُ + ـهُ ## ہاں، میں نے اسے لکھا ## Yes, I wrote it
+ذَهَبْتُمْ|تم سب گئے|you all went|ـتُمْ = تم سب • إِلَى|کی طرف|to • السُّوقِ|بازار|the market ## تم سب بازار گئے ## You all went to the market
+جَلَسْنَ|وہ بیٹھیں|they (f.) sat|ـْنَ = وہ عورتیں • فِي|میں|in • الْفَصْلِ|کلاس|the classroom ## وہ (عورتیں) کلاس میں بیٹھیں ## They (f.) sat in the classroom
+خَلَقَ|پیدا کیا|created • اللّٰهُ|اللہ نے|Allah • السَّمَاوَاتِ|آسمانوں|the heavens|جمع مؤنث — نصب میں ـِ • وَالْأَرْضَ|اور زمین کو|and the earth ## اللہ نے آسمانوں اور زمین کو پیدا کیا ## Allah created the heavens and the earth
+نَزَلَ|برسی|came down • الْمَطَرُ|بارش|the rain ## بارش برسی ## The rain came down
+طَلَعَتِ|نکلا|rose|ـَتْ (مؤنث) • الشَّمْسُ|سورج|the sun|مؤنث سماعی ## سورج نکلا ## The sun rose
+سَأَلَ|سوال کیا|asked • الطَّالِبُ|طالب علم نے|the student • الْمُعَلِّمَ|استاد سے|the teacher ## طالب علم نے استاد سے سوال کیا ## The student asked the teacher
+عَرَفْتُهُ|میں نے اسے پہچانا|I recognised him • مِنْ|سے|by • صَوْتِهِ|اس کی آواز|his voice ## میں نے اسے اس کی آواز سے پہچانا ## I recognised him by his voice
+حَفِظَ|حفظ کی|memorised • الْوَلَدُ|بچے نے|the boy • سُورَةَ|سورت|Sūrah • الْمُلْكِ|الملک|al-Mulk ## بچے نے سورۃ الملک حفظ کی ## The boy memorised Sūrat al-Mulk
+ذَكَرْنَا|ہم نے یاد کیا|we remembered • اللّٰهَ|اللہ کو|Allah • كَثِيرًا|بہت|much ## ہم نے اللہ کو بہت یاد کیا ## We remembered Allah much
+جَاءَ|آ گیا|has come • الْحَقُّ|حق|the truth ## حق آ گیا ## The truth has come ## Qur'an 17:81 (part)
+قَالَ|کہا|said • رَبُّكَ|تیرے رب نے|your Lord ## تیرے رب نے کہا ## Your Lord said
+آمَنُوا|وہ ایمان لائے|they believed|باب افعال، ـُوا • بِاللّٰهِ|اللہ پر|in Allah ## وہ اللہ پر ایمان لائے ## They believed in Allah
+رَأَيْتُ|میں نے دیکھا|I saw • الْقَمَرَ|چاند|the moon • لَيْلَةَ|رات|on the night of • أَمْسِ|کل کی|yesterday ## میں نے کل رات چاند دیکھا ## I saw the moon last night
+كَانَ|تھی|was • الْمَسْجِدُ|مسجد|the mosque • مُزْدَحِمًا|بھری ہوئی|crowded|خبر کان — منصوب ## مسجد بھری ہوئی تھی ## The mosque was crowded`;
+LADDER[4]=`أَذْهَبُ|میں جاتا ہوں|I go|أَ = میں • إِلَى|کی طرف|to • الْعَمَلِ|کام|work • صَبَاحًا|صبح|in the morning ## میں صبح کام پر جاتا ہوں ## I go to work in the morning
+نَقْرَأُ|ہم پڑھتے ہیں|we read|نَ = ہم • الْقُرْآنَ|قرآن|the Qur'an • بَعْدَ|بعد|after • الْفَجْرِ|فجر کے|Fajr ## ہم فجر کے بعد قرآن پڑھتے ہیں ## We read the Qur'an after Fajr
+يَكْتُبُ|لکھتا ہے|writes|يَ = وہ • الطَّالِبُ|طالب علم|the student • الدَّرْسَ|سبق|the lesson ## طالب علم سبق لکھتا ہے ## The student writes the lesson
+تَكْتُبُ|لکھتی ہے|writes|تَ = وہ (عورت) • الطَّالِبَةُ|طالبہ|the student (f.) • رِسَالَةً|ایک خط|a letter ## طالبہ ایک خط لکھتی ہے ## The student (f.) writes a letter
+يُصَلُّونَ|وہ نماز پڑھتے ہیں|they pray|يَـ…ونَ = وہ سب • فِي|میں|in • الْمَسْجِدِ|مسجد|the mosque ## وہ مسجد میں نماز پڑھتے ہیں ## They pray in the mosque
+تَدْرُسِينَ|تم پڑھتی ہو|you (f.) study|تَـ…ِينَ = تم (عورت) • الْعَرَبِيَّةَ|عربی|Arabic ## تم (عورت) عربی پڑھتی ہو ## You (f.) study Arabic
+هَلْ|کیا|(question) • تَفْهَمُ|تم سمجھتے ہو|you understand • الْعَرَبِيَّةَ؟|عربی؟|Arabic? ## کیا تم عربی سمجھتے ہو؟ ## Do you understand Arabic?
+أَفْهَمُ|میں سمجھتا ہوں|I understand • قَلِيلًا|تھوڑا|a little ## میں تھوڑا سمجھتا ہوں ## I understand a little
+لَا|نہیں|not • أَعْرِفُ|میں جانتا|I know ## میں نہیں جانتا ## I don't know
+لَا|نہیں|not • يَشْرَبُ|پیتا|he drinks • الْقَهْوَةَ|قہوہ|coffee ## وہ قہوہ نہیں پیتا ## He doesn't drink coffee
+لَمْ|نہیں|did not|لَمْ + مجزوم = ماضی منفی • يَذْهَبْ|گیا|go • إِلَى|کی طرف|to • السُّوقِ|بازار|the market ## وہ بازار نہیں گیا ## He did not go to the market
+لَمْ|نہیں|have not • أَكْتُبِ|میں نے لکھا|I written|ساکن کو کسرہ ملانے کے لیے • الدَّرْسَ|سبق|the lesson • بَعْدُ|ابھی تک|yet ## میں نے ابھی تک سبق نہیں لکھا ## I have not written the lesson yet
+لَنْ|ہرگز نہیں|will never|لَنْ + منصوب • أَتْرُكَ|میں چھوڑوں گا|I leave • الصَّلَاةَ|نماز|the prayer ## میں ہرگز نماز نہیں چھوڑوں گا ## I will never leave the prayer
+لَنْ|ہرگز نہیں|will never • نَنْسَى|ہم بھولیں گے|we forget • هٰذَا|یہ|this • الْيَوْمَ|دن|day ## ہم یہ دن کبھی نہیں بھولیں گے ## We will never forget this day
+مَا|نہیں|did not|مَا + ماضی • ذَهَبْتُ|میں گیا|I go • الْيَوْمَ|آج|today ## میں آج نہیں گیا ## I did not go today
+يَعْلَمُ|جانتا ہے|knows • اللّٰهُ|اللہ|Allah • مَا|جو کچھ|what • فِي|میں ہے|is in • الْقُلُوبِ|دلوں|the hearts ## اللہ جانتا ہے جو دلوں میں ہے ## Allah knows what is in the hearts
+يُحِبُّ|محبت کرتا ہے|loves • اللّٰهُ|اللہ|Allah • الْمُحْسِنِينَ|احسان کرنے والوں سے|those who do good|اسم فاعل جمع، باب افعال ## اللہ احسان کرنے والوں سے محبت کرتا ہے ## Allah loves those who do good ## cf. Qur'an 2:195
+لَا|نہیں|does not • يُحِبُّ|پسند کرتا|love • اللّٰهُ|اللہ|Allah • الظَّالِمِينَ|ظالموں کو|the wrongdoers ## اللہ ظالموں کو پسند نہیں کرتا ## Allah does not love the wrongdoers ## cf. Qur'an 3:57
+نَعْبُدُ|ہم عبادت کرتے ہیں|we worship • اللّٰهَ|اللہ کی|Allah • وَحْدَهُ|اکیلے|alone|حال ## ہم صرف اللہ کی عبادت کرتے ہیں ## We worship Allah alone
+تَطْلُعُ|نکلتا ہے|rises|تَ = وہ (مؤنث) • الشَّمْسُ|سورج|the sun • مِنَ|سے|from • الْمَشْرِقِ|مشرق|the east ## سورج مشرق سے نکلتا ہے ## The sun rises from the east
+يَنْزِلُ|برستی ہے|falls • الْمَطَرُ|بارش|the rain • فِي|میں|in • الشِّتَاءِ|سردی|winter ## سردیوں میں بارش ہوتی ہے ## Rain falls in winter
+مَاذَا|کیا|what • تَفْعَلُ|تم کر رہے ہو|are you doing • الْآنَ؟|اب؟|now? ## تم اب کیا کر رہے ہو؟ ## What are you doing now?
+أَتَعَلَّمُ|میں سیکھتا ہوں|I learn|باب تفعّل • الْعَرَبِيَّةَ|عربی|Arabic • كُلَّ|ہر|every • يَوْمٍ|روز|day ## میں ہر روز عربی سیکھتا ہوں ## I learn Arabic every day
+سَأَذْهَبُ|میں جاؤں گا|I will go|سَـ = مستقبل • غَدًا|کل|tomorrow ## میں کل جاؤں گا ## I will go tomorrow
+سَوْفَ|عنقریب|will • نَرَى|ہم دیکھیں گے|we see ## ہم دیکھیں گے ## We will see
+يَرْجِعُونَ|وہ لوٹتے ہیں|they return • إِلَى|کی طرف|to • بُيُوتِهِمْ|اپنے گھروں|their homes|جمع بَيْت + ـهِمْ ## وہ اپنے گھروں کو لوٹتے ہیں ## They return to their homes
+هُمْ|وہ|they • لَا|نہیں|do not • يَعْلَمُونَ|جانتے|know ## وہ نہیں جانتے ## They do not know
+مَتَى|کب|when • تَرْجِعُ|تم لوٹو گے|do you return • إِلَى|کو|to • الْبَيْتِ؟|گھر؟|home? ## تم گھر کب لوٹتے ہو؟ ## When do you return home?`;
+
+LADDER[5]=`اُكْتُبْ|لکھو|write!|امر • اسْمَكَ|اپنا نام|your name|ـكَ = تمہارا ## اپنا نام لکھو ## Write your name
+اِقْرَأْ|پڑھو|read! • الْكِتَابَ|کتاب|the book ## کتاب پڑھو ## Read the book
+اِجْلِسْ|بیٹھو|sit! • هُنَا|یہاں|here ## یہاں بیٹھو ## Sit here
+اِفْتَحِ|کھولو|open!|ساکن + ال: کسرہ • الْبَابَ|دروازہ|the door ## دروازہ کھولو ## Open the door
+اِسْمَعُوا|سنو|listen! (all)|امر جمع • جَيِّدًا|اچھی طرح|well ## (تم سب) غور سے سنو ## Listen well, all of you
+اِشْرَبِي|پیو|drink! (f.)|امر مؤنث ـِي • الْمَاءَ|پانی|the water ## (تم عورت) پانی پیو ## Drink the water (f.)
+لَا|مت|do not • تَكْذِبْ|جھوٹ بولو|lie|نہی — مجزوم ## جھوٹ مت بولو ## Do not lie
+لَا|مت|do not • تَغْضَبُوا|غصہ کرو|be angry (all)|نہی جمع ## (تم سب) غصہ مت کرو ## Do not be angry, all of you
+لَا|مت|do not • تَنْسَ|بھولو|forget|ناقص: آخری حرف گرا • صَلَاتَكَ|اپنی نماز|your prayer ## اپنی نماز مت بھولو ## Do not forget your prayer
+قُلِ|کہو|say!|اجوف: قَالَ ← قُلْ • الْحَقَّ|حق|the truth ## حق بات کہو ## Speak the truth
+اُدْخُلُوا|داخل ہو جاؤ|enter! (all) • الْمَسْجِدَ|مسجد میں|the mosque ## مسجد میں داخل ہو جاؤ ## Enter the mosque, all of you
+اُذْكُرُوا|یاد کرو|remember! (all) • اللّٰهَ|اللہ کو|Allah ## اللہ کو یاد کرو ## Remember Allah
+رَبِّ|اے میرے رب|my Lord|منادیٰ • اغْفِرْ|بخش دے|forgive|امر = دعا • لِي|مجھے|me ## اے رب، مجھے بخش دے ## My Lord, forgive me
+رَبِّ|اے میرے رب|my Lord • اشْرَحْ|کھول دے|expand • لِي|میرے لیے|for me • صَدْرِي|میرا سینہ|my chest ## اے میرے رب، میرا سینہ کھول دے ## My Lord, expand my chest for me ## Qur'an 20:25
+رَبَّنَا|اے ہمارے رب|our Lord • آتِنَا|ہمیں دے|give us|امر باب افعال + نَا • فِي|میں|in • الدُّنْيَا|دنیا|this world • حَسَنَةً|بھلائی|good ## اے ہمارے رب، ہمیں دنیا میں بھلائی دے ## Our Lord, give us good in this world ## Qur'an 2:201 (part)
+فُتِحَ|کھولا گیا|was opened|مجہول: ضمہ–کسرہ • الْبَابُ|دروازہ|the door|نائب فاعل ## دروازہ کھولا گیا ## The door was opened
+كُتِبَ|لکھا گیا|was written • الدَّرْسُ|سبق|the lesson ## سبق لکھا گیا ## The lesson was written
+خُلِقَ|پیدا کیا گیا|was created • الْإِنْسَانُ|انسان|mankind • ضَعِيفًا|کمزور|weak|حال ## انسان کمزور پیدا کیا گیا ## Mankind was created weak ## Qur'an 4:28
+سُئِلَ|سوال کیا گیا|was asked • الطَّالِبُ|طالب علم سے|the student ## طالب علم سے سوال کیا گیا ## The student was asked
+يُقْرَأُ|پڑھا جاتا ہے|is read|مضارع مجہول: ضمہ–فتحہ • الْقُرْآنُ|قرآن|the Qur'an • فِي|میں|in • رَمَضَانَ|رمضان|Ramadan ## رمضان میں قرآن پڑھا جاتا ہے ## The Qur'an is recited in Ramadan
+يُفْتَحُ|کھولی جاتی ہے|is opened • الْمَسْجِدُ|مسجد|the mosque • قَبْلَ|پہلے|before • الْفَجْرِ|فجر سے|Fajr ## مسجد فجر سے پہلے کھولی جاتی ہے ## The mosque is opened before Fajr
+كُتِبَ|فرض کیے گئے|has been prescribed • عَلَيْكُمُ|تم پر|upon you • الصِّيَامُ|روزے|fasting ## تم پر روزے فرض کیے گئے ## Fasting has been prescribed for you ## Qur'an 2:183 (part)
+نُودِيَ|پکارا گیا|the call is made|مجہول باب مفاعلہ • لِلصَّلَاةِ|نماز کے لیے|for prayer ## نماز کے لیے پکارا گیا ## The call to prayer was made ## cf. Qur'an 62:9
+سُمِعَ|سنی گئی|was heard • صَوْتُ|آواز|the sound • الْأَذَانِ|اذان کی|of the adhan ## اذان کی آواز سنی گئی ## The sound of the adhan was heard
+يُعْرَفُ|پہچانا جاتا ہے|is known • الْمُؤْمِنُ|مومن|the believer • بِأَخْلَاقِهِ|اپنے اخلاق سے|by his character ## مومن اپنے اخلاق سے پہچانا جاتا ہے ## A believer is known by his character
+اِصْبِرْ|صبر کرو|be patient • إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • مَعَ|ساتھ ہے|is with • الصَّابِرِينَ|صبر کرنے والوں کے|the patient ## صبر کرو، بے شک اللہ صبر کرنے والوں کے ساتھ ہے ## Be patient: Allah is with the patient
+لَا|مت|do not • تَحْزَنْ|غم کرو|grieve • إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • مَعَنَا|ہمارے ساتھ ہے|is with us ## غم نہ کرو، بے شک اللہ ہمارے ساتھ ہے ## Do not grieve; Allah is with us ## Qur'an 9:40 (part)
+اعْمَلُوا|عمل کرو|do (all) • صَالِحًا|نیک|righteous deeds ## نیک عمل کرو ## Do righteous deeds ## Qur'an 23:51 (part)`;
+
+LADDER[6]=`إِنَّ|بے شک|indeed • الْعِلْمَ|علم|knowledge|اسم إنّ — منصوب • نُورٌ|روشنی ہے|is light|خبر إنّ — مرفوع ## بے شک علم روشنی ہے ## Indeed, knowledge is light
+كَانَ|تھے|was • أَبِي|میرے والد|my father • مُعَلِّمًا|استاد|a teacher|خبر کان — منصوب ## میرے والد استاد تھے ## My father was a teacher
+كَانَتِ|تھا|was|مؤنث • السَّمَاءُ|آسمان|the sky • صَافِيَةً|صاف|clear ## آسمان صاف تھا ## The sky was clear
+لَيْسَ|نہیں ہے|is not|کان کی بہن • الطَّالِبُ|طالب علم|the student • فِي|میں|in • الْفَصْلِ|کلاس|the classroom ## طالب علم کلاس میں نہیں ہے ## The student is not in the classroom
+لَيْسَ|نہیں ہے|is not • هٰذَا|یہ|this • صَحِيحًا|درست|correct|خبر لیس — منصوب ## یہ درست نہیں ہے ## This is not correct
+أَصْبَحَ|ہو گیا|became • الْجَوُّ|موسم|the weather • بَارِدًا|ٹھنڈا|cold ## موسم ٹھنڈا ہو گیا ## The weather became cold
+لَعَلَّ|شاید|perhaps|إنّ کی بہن • الْمُعَلِّمَ|استاد|the teacher • قَرِيبٌ|قریب ہے|is near ## شاید استاد قریب ہے ## Perhaps the teacher is near
+كَأَنَّ|گویا|as if • الْقَمَرَ|چاند|the moon • مِصْبَاحٌ|چراغ ہے|is a lamp ## گویا چاند ایک چراغ ہے ## The moon is like a lamp
+وَلٰكِنَّ|لیکن|but • أَكْثَرَ|اکثر|most • النَّاسِ|لوگ|people • لَا|نہیں|do not • يَعْلَمُونَ|جانتے|know ## لیکن اکثر لوگ نہیں جانتے ## But most people do not know ## Qur'an 7:187 (part)
+الَّذِي|جو|the one who|اسم موصول • جَاءَ|آیا|came • أَخِي|میرا بھائی ہے|is my brother ## جو آیا وہ میرا بھائی ہے ## The one who came is my brother
+الطَّالِبُ|طالب علم|the student • الَّذِي|جو|who • نَجَحَ|کامیاب ہوا|succeeded • مُجْتَهِدٌ|محنتی ہے|is hard-working ## جو طالب علم کامیاب ہوا وہ محنتی ہے ## The student who succeeded is hard-working
+الْمَرْأَةُ|عورت|the woman • الَّتِي|جو|who (f.) • تُعَلِّمُ|پڑھاتی ہے|teaches|باب تفعیل • أُمِّي|میری ماں ہے|is my mother ## جو عورت پڑھاتی ہے وہ میری ماں ہے ## The woman who teaches is my mother
+الَّذِينَ|جو لوگ|those who • آمَنُوا|ایمان لائے|believed • يُحِبُّونَ|محبت کرتے ہیں|love • اللّٰهَ|اللہ سے|Allah ## جو ایمان لائے وہ اللہ سے محبت کرتے ہیں ## Those who believe love Allah
+مَا|کیا|what • فِي|میں ہے|is in • يَدِكَ؟|تمہارے ہاتھ؟|your hand? ## تمہارے ہاتھ میں کیا ہے؟ ## What is in your hand?
+أَخَذْتُ|میں نے لیا|I took • مَا|جو|what • أَحْتَاجُ|مجھے ضرورت ہے|I need|باب افتعال ## میں نے وہ لیا جس کی مجھے ضرورت ہے ## I took what I need
+مَفَاتِيحُ|چابیاں|the keys|جمع مِفْتَاح • الْبَيْتِ|گھر کی|of the house • مَعِي|میرے پاس ہیں|are with me ## گھر کی چابیاں میرے پاس ہیں ## The house keys are with me
+بَابُ|دروازہ|the door • بَيْتِ|گھر کا|of the house • الْمُعَلِّمِ|استاد کے|of the teacher • أَخْضَرُ|سبز ہے|is green ## استاد کے گھر کا دروازہ سبز ہے ## The door of the teacher's house is green
+الْعُلَمَاءُ|علماء|the scholars|جمع عَالِم • وَرَثَةُ|وارث ہیں|are the heirs • الْأَنْبِيَاءِ|انبیاء کے|of the prophets ## علماء انبیاء کے وارث ہیں ## The scholars are the heirs of the prophets ## Abu Dawud 3641, Tirmidhi 2682 (part)
+كِتَابُكَ|تمہاری کتاب|your book • أَجْمَلُ|زیادہ خوبصورت ہے|is more beautiful|اسم تفضیل • مِنْ|سے|than • كِتَابِي|میری کتاب|my book ## تمہاری کتاب میری کتاب سے زیادہ خوبصورت ہے ## Your book is more beautiful than mine
+الْقُرْآنُ|قرآن|the Qur'an • أَعْظَمُ|سب سے عظیم|the greatest • كِتَابٍ|کتاب ہے|book ## قرآن سب سے عظیم کتاب ہے ## The Qur'an is the greatest book
+هُوَ|وہ|he • أَكْبَرُ|بڑا ہے|is older • مِنِّي|مجھ سے|than me ## وہ مجھ سے بڑا ہے ## He is older than me
+قَلْبُ|دل|the heart • الْمُؤْمِنِ|مومن کا|of the believer • مُطْمَئِنٌّ|مطمئن ہے|is at peace ## مومن کا دل مطمئن ہے ## The believer's heart is at peace
+يَدُ|ہاتھ|the hand • اللّٰهِ|اللہ کا|of Allah • مَعَ|ساتھ ہے|is with • الْجَمَاعَةِ|جماعت کے|the community ## اللہ کا ہاتھ جماعت کے ساتھ ہے ## Allah's hand is with the community ## Tirmidhi 2166 (part)
+إِنَّكَ|بے شک تو|indeed You • أَنْتَ|ہی|alone are • السَّمِيعُ|سننے والا|the All-Hearing • الْعَلِيمُ|جاننے والا ہے|the All-Knowing ## بے شک تو ہی سننے والا، جاننے والا ہے ## You are the All-Hearing, the All-Knowing ## Qur'an 2:127 (part)
+إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • عَلِيمٌ|جاننے والا|All-Knowing • حَكِيمٌ|حکمت والا ہے|All-Wise ## بے شک اللہ جاننے والا، حکمت والا ہے ## Allah is All-Knowing, All-Wise
+وَكَانَ|اور ہے|and is • اللّٰهُ|اللہ|Allah • غَفُورًا|بخشنے والا|Forgiving|خبر کان — منصوب • رَحِيمًا|مہربان|Merciful ## اور اللہ بخشنے والا مہربان ہے ## Allah is Forgiving, Merciful ## Qur'an 4:96 (part)
+لَيْسَ|نہیں ہے|there is not • كَمِثْلِهِ|اس جیسی|like Him • شَيْءٌ|کوئی چیز|anything ## اس جیسی کوئی چیز نہیں ## There is nothing like Him ## Qur'an 42:11 (part)
+هٰذَا|یہ|this • أَحْسَنُ|سب سے اچھا|the best • مَا|جو|that • قَرَأْتُ|میں نے پڑھا|I have read ## یہ سب سے اچھی چیز ہے جو میں نے پڑھی ## This is the best I have read`;
+LADDER[7]=`إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • مَعَ|ساتھ ہے|is with • الصَّابِرِينَ|صبر کرنے والوں کے|the patient ## بے شک اللہ صبر کرنے والوں کے ساتھ ہے ## Indeed, Allah is with the patient ## Qur'an 2:153
+وَاللّٰهُ|اور اللہ|and Allah • عَلَىٰ|پر|over • كُلِّ|ہر|every • شَيْءٍ|چیز|thing • قَدِيرٌ|قادر ہے|has power ## اور اللہ ہر چیز پر قادر ہے ## Allah has power over everything ## Qur'an 2:284
+إِنَّ|بے شک|indeed • مَعَ|ساتھ|with • الْعُسْرِ|تنگی کے|hardship • يُسْرًا|آسانی ہے|is ease|اسم إنّ مؤخر ## بے شک تنگی کے ساتھ آسانی ہے ## Indeed, with hardship comes ease ## Qur'an 94:6
+فَاذْكُرُونِي|پس تم مجھے یاد کرو|so remember Me|امر جمع + نِي • أَذْكُرْكُمْ|میں تمہیں یاد کروں گا|I will remember you|جوابِ امر — مجزوم ## پس تم مجھے یاد کرو، میں تمہیں یاد کروں گا ## So remember Me; I will remember you ## Qur'an 2:152
+أَلَا|سن لو|surely • بِذِكْرِ|ذکر سے|by the remembrance • اللّٰهِ|اللہ کے|of Allah • تَطْمَئِنُّ|اطمینان پاتے ہیں|find rest • الْقُلُوبُ|دل|the hearts ## سن لو! اللہ کے ذکر سے دل اطمینان پاتے ہیں ## Surely in the remembrance of Allah hearts find rest ## Qur'an 13:28
+كُلُّ|ہر|every • نَفْسٍ|جان|soul • ذَائِقَةُ|چکھنے والی ہے|will taste|اسم فاعل • الْمَوْتِ|موت|death ## ہر جان موت کا مزہ چکھنے والی ہے ## Every soul will taste death ## Qur'an 3:185
+إِنَّا|بے شک ہم|indeed we • لِلّٰهِ|اللہ کے لیے ہیں|belong to Allah • وَإِنَّا|اور بے شک ہم|and indeed we • إِلَيْهِ|اسی کی طرف|to Him • رَاجِعُونَ|لوٹنے والے ہیں|will return ## ہم اللہ کے ہیں اور اسی کی طرف لوٹنے والے ہیں ## We belong to Allah and to Him we return ## Qur'an 2:156
+حَسْبُنَا|ہمیں کافی ہے|sufficient for us • اللّٰهُ|اللہ|is Allah • وَنِعْمَ|اور کیا ہی اچھا|and how excellent • الْوَكِيلُ|کارساز ہے|a Guardian ## ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے ## Allah is sufficient for us, and He is the best Guardian ## Qur'an 3:173
+لَا|نہیں|does not • يُكَلِّفُ|ذمہ داری ڈالتا|burden|باب تفعیل • اللّٰهُ|اللہ|Allah • نَفْسًا|کسی جان پر|a soul • إِلَّا|مگر|except • وُسْعَهَا|اس کی طاقت کے مطابق|its capacity ## اللہ کسی جان پر اس کی طاقت سے زیادہ بوجھ نہیں ڈالتا ## Allah does not burden a soul beyond its capacity ## Qur'an 2:286
+إِنَّمَا|یقیناً صرف|only • الْمُؤْمِنُونَ|مومن|the believers • إِخْوَةٌ|بھائی ہیں|are brothers ## مومن تو آپس میں بھائی ہیں ## The believers are but brothers ## Qur'an 49:10
+وَمَا|اور نہیں|and not • تَوْفِيقِي|میری توفیق|my success • إِلَّا|مگر|except • بِاللّٰهِ|اللہ سے|through Allah ## اور میری توفیق صرف اللہ سے ہے ## My success is only through Allah ## Qur'an 11:88
+وَهُوَ|اور وہ|and He • مَعَكُمْ|تمہارے ساتھ ہے|is with you • أَيْنَ مَا|جہاں کہیں|wherever • كُنْتُمْ|تم ہو|you are ## اور وہ تمہارے ساتھ ہے جہاں کہیں تم ہو ## He is with you wherever you are ## Qur'an 57:4
+وَلَا|اور مت|and do not • تَيْأَسُوا|مایوس ہو|despair • مِنْ|سے|of • رَوْحِ|رحمت|the mercy • اللّٰهِ|اللہ کی|of Allah ## اور اللہ کی رحمت سے مایوس نہ ہو ## Do not despair of Allah's mercy ## Qur'an 12:87
+لَا|مت|do not • تَقْنَطُوا|ناامید ہو|lose hope • مِنْ|سے|of • رَحْمَةِ|رحمت|the mercy • اللّٰهِ|اللہ کی|of Allah ## اللہ کی رحمت سے ناامید نہ ہو ## Do not lose hope of Allah's mercy ## Qur'an 39:53
+وَاعْتَصِمُوا|اور مضبوطی سے تھام لو|hold firmly|باب افتعال • بِحَبْلِ|رسی کو|to the rope • اللّٰهِ|اللہ کی|of Allah • جَمِيعًا|سب مل کر|all together • وَلَا|اور مت|and do not • تَفَرَّقُوا|تفرقہ ڈالو|be divided ## اللہ کی رسی کو سب مل کر مضبوطی سے تھام لو اور تفرقہ نہ ڈالو ## Hold firmly to the rope of Allah, all together, and do not be divided ## Qur'an 3:103
+إِنَّ|بے شک|indeed • الصَّلَاةَ|نماز|prayer • تَنْهَىٰ|روکتی ہے|prevents • عَنِ|سے|from • الْفَحْشَاءِ|بے حیائی|immorality • وَالْمُنْكَرِ|اور برائی|and wrongdoing ## بے شک نماز بے حیائی اور برائی سے روکتی ہے ## Prayer restrains from immorality and wrongdoing ## Qur'an 29:45
+وَأَقِيمُوا|اور قائم کرو|and establish|امر باب افعال • الصَّلَاةَ|نماز|the prayer • وَآتُوا|اور ادا کرو|and give • الزَّكَاةَ|زکوٰۃ|the zakah ## اور نماز قائم کرو اور زکوٰۃ ادا کرو ## Establish the prayer and give the zakah ## Qur'an 2:43
+يَا|اے|O • أَيُّهَا|وہ لوگو|you • الَّذِينَ|جو|who • آمَنُوا|ایمان لائے ہو|have believed • اتَّقُوا|ڈرو|fear • اللّٰهَ|اللہ سے|Allah ## اے ایمان والو! اللہ سے ڈرو ## O you who believe, fear Allah ## Qur'an 2:278 (part)
+وَتَعَاوَنُوا|اور ایک دوسرے کی مدد کرو|and cooperate|باب تفاعل • عَلَى|میں|in • الْبِرِّ|نیکی|righteousness • وَالتَّقْوَىٰ|اور تقویٰ|and piety ## نیکی اور تقویٰ میں ایک دوسرے کی مدد کرو ## Cooperate in righteousness and piety ## Qur'an 5:2 (part)
+إِنَّ|بے شک|indeed • أَكْرَمَكُمْ|تم میں سب سے معزز|the most noble of you • عِنْدَ|نزدیک|in the sight of • اللّٰهِ|اللہ کے|Allah • أَتْقَاكُمْ|سب سے زیادہ پرہیزگار ہے|is the most pious of you ## اللہ کے نزدیک تم میں سب سے معزز وہ ہے جو سب سے زیادہ پرہیزگار ہے ## The most noble of you with Allah is the most pious ## Qur'an 49:13 (part)
+وَبِالْوَالِدَيْنِ|اور والدین کے ساتھ|and to parents|تثنیہ • إِحْسَانًا|حسن سلوک کرو|be good ## اور والدین کے ساتھ حسن سلوک کرو ## And be good to parents ## Qur'an 17:23 (part)
+وَقُولُوا|اور کہو|and speak • لِلنَّاسِ|لوگوں سے|to people • حُسْنًا|اچھی بات|well ## اور لوگوں سے اچھی بات کہو ## Speak kindly to people ## Qur'an 2:83 (part)
+وَلَا|اور مت|and do not • تَمْشِ|چلو|walk|نہی، ناقص • فِي|میں|on • الْأَرْضِ|زمین|the earth • مَرَحًا|اکڑ کر|arrogantly ## اور زمین میں اکڑ کر مت چلو ## Do not walk on the earth arrogantly ## Qur'an 17:37 (part)
+إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • لَا|نہیں|does not • يُغَيِّرُ|بدلتا|change • مَا|جو|what • بِقَوْمٍ|کسی قوم میں ہے|is in a people • حَتَّىٰ|یہاں تک کہ|until • يُغَيِّرُوا|وہ بدلیں|they change • مَا|جو|what • بِأَنْفُسِهِمْ|ان کے اپنے اندر ہے|is in themselves ## اللہ کسی قوم کی حالت نہیں بدلتا جب تک وہ اپنے آپ کو نہ بدلیں ## Allah does not change a people's condition until they change what is in themselves ## Qur'an 13:11 (part)
+قُلْ|کہہ دیجیے|say • هَلْ|کیا|are • يَسْتَوِي|برابر ہیں|equal|باب افتعال • الَّذِينَ|وہ جو|those who • يَعْلَمُونَ|جانتے ہیں|know • وَالَّذِينَ|اور وہ جو|and those who • لَا|نہیں|do not • يَعْلَمُونَ|جانتے|know ## کہہ دیجیے: کیا جاننے والے اور نہ جاننے والے برابر ہیں؟ ## Say: Are those who know equal to those who do not know? ## Qur'an 39:9 (part)
+وَمَنْ|اور جو|and whoever • يَتَّقِ|ڈرے|fears|مجزوم، شرط • اللّٰهَ|اللہ سے|Allah • يَجْعَلْ|بنا دے گا|He will make|جواب شرط — مجزوم • لَهُ|اس کے لیے|for him • مَخْرَجًا|نکلنے کا راستہ|a way out ## اور جو اللہ سے ڈرے گا، اللہ اس کے لیے نکلنے کا راستہ بنا دے گا ## Whoever fears Allah, He will make a way out for him ## Qur'an 65:2 (part)
+وَمَا|اور نہیں|and not • خَلَقْتُ|میں نے پیدا کیا|I created • الْجِنَّ|جنوں|the jinn • وَالْإِنْسَ|اور انسانوں کو|and mankind • إِلَّا|مگر|except • لِيَعْبُدُونِ|تاکہ وہ میری عبادت کریں|to worship Me|لام تعلیل ## اور میں نے جنوں اور انسانوں کو صرف اپنی عبادت کے لیے پیدا کیا ## I did not create jinn and mankind except to worship Me ## Qur'an 51:56
+رَبَّنَا|اے ہمارے رب|our Lord • لَا|مت|do not • تُزِغْ|ٹیڑھا کر|let deviate|دعا، باب افعال • قُلُوبَنَا|ہمارے دلوں کو|our hearts • بَعْدَ|بعد|after • إِذْ|جب|when • هَدَيْتَنَا|تو نے ہمیں ہدایت دی|You guided us ## اے ہمارے رب! ہدایت دینے کے بعد ہمارے دلوں کو ٹیڑھا نہ کر ## Our Lord, do not let our hearts deviate after You have guided us ## Qur'an 3:8 (part)`;
+
+LADDER[8]=`الْحَيَاءُ|حیا|modesty • مِنَ|حصہ ہے|is part of • الْإِيمَانِ|ایمان کا|faith ## حیا ایمان کا حصہ ہے ## Modesty is part of faith ## Bukhari 24, Muslim 36
+الْكَلِمَةُ|بات|the word • الطَّيِّبَةُ|اچھی|good • صَدَقَةٌ|صدقہ ہے|is charity ## اچھی بات صدقہ ہے ## A good word is charity ## Bukhari 2989, Muslim 1009
+تَبَسُّمُكَ|تمہارا مسکرانا|your smiling|مصدر باب تفعّل • فِي|میں|in • وَجْهِ|چہرے|the face • أَخِيكَ|اپنے بھائی کے|of your brother • صَدَقَةٌ|صدقہ ہے|is charity ## اپنے بھائی کے سامنے مسکرانا صدقہ ہے ## Your smile in your brother's face is charity ## Tirmidhi 1956
+الدُّعَاءُ|دعا|supplication • هُوَ|ہی|is (itself) • الْعِبَادَةُ|عبادت ہے|worship ## دعا ہی عبادت ہے ## Supplication is worship ## Abu Dawud 1479, Tirmidhi 2969
+خَيْرُكُمْ|تم میں سب سے بہتر|the best of you • مَنْ|وہ ہے جو|is the one who • تَعَلَّمَ|سیکھے|learns|باب تفعّل • الْقُرْآنَ|قرآن|the Qur'an • وَعَلَّمَهُ|اور اسے سکھائے|and teaches it|باب تفعیل ## تم میں سب سے بہتر وہ ہے جو قرآن سیکھے اور سکھائے ## The best of you are those who learn the Qur'an and teach it ## Bukhari 5027
+الْمُؤْمِنُ|مومن|a believer • لِلْمُؤْمِنِ|مومن کے لیے|to a believer • كَالْبُنْيَانِ|عمارت کی طرح ہے|is like a building|كَـ = کی طرح • يَشُدُّ|مضبوط کرتا ہے|strengthens • بَعْضُهُ|اس کا ایک حصہ|part of it • بَعْضًا|دوسرے کو|another ## مومن مومن کے لیے عمارت کی طرح ہے جس کا ایک حصہ دوسرے کو مضبوط کرتا ہے ## A believer to a believer is like a building, each part strengthening the other ## Bukhari 481
+لَيْسَ|نہیں ہے|is not • الشَّدِيدُ|طاقتور|the strong one • بِالصُّرَعَةِ|پچھاڑنے والا|the one who wrestles others down ## طاقتور وہ نہیں جو پچھاڑ دے ## The strong one is not the one who wrestles others down ## Bukhari 6114 (part)
+مَنْ|جو|whoever • لَا|نہیں|does not • يَرْحَمُ|رحم کرتا|show mercy • لَا|نہیں|is not • يُرْحَمُ|اس پر رحم کیا جاتا|shown mercy|مجہول ## جو رحم نہیں کرتا اس پر رحم نہیں کیا جاتا ## Whoever shows no mercy is shown no mercy ## Bukhari 5997, Muslim 2318
+الْمُسْلِمُ|مسلمان|a Muslim • أَخُو|بھائی ہے|is the brother • الْمُسْلِمِ|مسلمان کا|of a Muslim ## مسلمان مسلمان کا بھائی ہے ## A Muslim is the brother of a Muslim ## Bukhari 2442
+طَلَبُ|طلب کرنا|seeking • الْعِلْمِ|علم کا|knowledge • فَرِيضَةٌ|فرض ہے|is an obligation • عَلَى|پر|upon • كُلِّ|ہر|every • مُسْلِمٍ|مسلمان|Muslim ## علم حاصل کرنا ہر مسلمان پر فرض ہے ## Seeking knowledge is an obligation on every Muslim ## Ibn Majah 224
+الْيَدُ|ہاتھ|the hand • الْعُلْيَا|اوپر والا|upper • خَيْرٌ|بہتر ہے|is better • مِنَ|سے|than • الْيَدِ|ہاتھ|the hand • السُّفْلَى|نیچے والے|lower ## اوپر والا ہاتھ نیچے والے ہاتھ سے بہتر ہے ## The upper hand is better than the lower hand ## Bukhari 1429
+مِفْتَاحُ|کنجی|the key • الصَّلَاةِ|نماز کی|to prayer • الطُّهُورُ|طہارت ہے|is purification ## نماز کی کنجی طہارت ہے ## The key to prayer is purification ## Abu Dawud 61, Tirmidhi 3
+صَلُّوا|نماز پڑھو|pray|امر جمع • كَمَا|جیسے|as • رَأَيْتُمُونِي|تم نے مجھے دیکھا|you have seen me • أُصَلِّي|نماز پڑھتے|praying ## اس طرح نماز پڑھو جیسے تم نے مجھے نماز پڑھتے دیکھا ## Pray as you have seen me praying ## Bukhari 631
+إِنَّ|بے شک|indeed • الدِّينَ|دین|the religion • يُسْرٌ|آسان ہے|is ease ## بے شک دین آسان ہے ## Indeed, the religion is ease ## Bukhari 39
+يَسِّرُوا|آسانی کرو|make things easy • وَلَا|اور مت|and do not • تُعَسِّرُوا|مشکل بناؤ|make them hard • وَبَشِّرُوا|اور خوشخبری دو|and give good news • وَلَا|اور مت|and do not • تُنَفِّرُوا|نفرت دلاؤ|drive people away ## آسانی کرو، مشکل نہ بناؤ، خوشخبری دو، نفرت نہ دلاؤ ## Make things easy, not hard; give good news, do not drive people away ## Bukhari 69
+الْبِرُّ|نیکی|righteousness • حُسْنُ|اچھا|is good • الْخُلُقِ|اخلاق ہے|character ## نیکی اچھے اخلاق کا نام ہے ## Righteousness is good character ## Muslim 2553
+أَحَبُّ|سب سے زیادہ محبوب|most beloved • الْأَعْمَالِ|اعمال|of deeds • إِلَى|کے نزدیک|to • اللّٰهِ|اللہ|Allah • أَدْوَمُهَا|جو سب سے زیادہ مسلسل ہو|the most constant • وَإِنْ|اگرچہ|even if • قَلَّ|تھوڑا ہو|it is little ## اللہ کو سب سے پیارا عمل وہ ہے جو مسلسل ہو چاہے تھوڑا ہو ## The most beloved deeds to Allah are the most constant, even if small ## Bukhari 6464, Muslim 783
+لَا|نہیں|no • ضَرَرَ|نقصان پہنچانا|harm • وَلَا|اور نہ|and no • ضِرَارَ|بدلے میں نقصان|reciprocating harm ## نہ نقصان پہنچانا ہے نہ بدلے میں نقصان ## There is no harm and no reciprocating harm ## 40 Nawawī #32, Ibn Majah 2341
+مَنْ|جو|whoever • غَشَّنَا|ہمیں دھوکا دے|cheats us • فَلَيْسَ|تو وہ نہیں|is not • مِنَّا|ہم میں سے|of us ## جو ہمیں دھوکا دے وہ ہم میں سے نہیں ## Whoever cheats us is not of us ## Muslim 101
+كُلُّ|ہر|every • مَعْرُوفٍ|نیکی|good deed • صَدَقَةٌ|صدقہ ہے|is charity ## ہر نیکی صدقہ ہے ## Every good deed is charity ## Bukhari 6021
+الرَّاحِمُونَ|رحم کرنے والے|the merciful • يَرْحَمُهُمُ|ان پر رحم کرتا ہے|are shown mercy by • الرَّحْمٰنُ|رحمٰن|the Most Merciful ## رحم کرنے والوں پر رحمٰن رحم کرتا ہے ## The Most Merciful shows mercy to the merciful ## Abu Dawud 4941, Tirmidhi 1924
+أَفْضَلُ|سب سے افضل|the best • الذِّكْرِ|ذکر|remembrance • لَا|نہیں|no • إِلٰهَ|کوئی معبود|god • إِلَّا|سوائے|except • اللّٰهُ|اللہ کے|Allah ## سب سے افضل ذکر لا الٰہ الا اللہ ہے ## The best remembrance is lā ilāha illā Allāh ## Tirmidhi 3383
+اتَّقُوا|بچو|protect yourselves from • النَّارَ|آگ سے|the Fire • وَلَوْ|اگرچہ|even if • بِشِقِّ|ٹکڑے سے|with half • تَمْرَةٍ|کھجور کے|a date ## آگ سے بچو چاہے کھجور کا ایک ٹکڑا دے کر ## Protect yourselves from the Fire, even with half a date ## Bukhari 1417
+الْحَلَالُ|حلال|the lawful • بَيِّنٌ|واضح ہے|is clear • وَالْحَرَامُ|اور حرام|and the unlawful • بَيِّنٌ|واضح ہے|is clear ## حلال واضح ہے اور حرام واضح ہے ## The lawful is clear and the unlawful is clear ## 40 Nawawī #6, Bukhari 52
+دَعْ|چھوڑ دو|leave • مَا|جو|what • يَرِيبُكَ|تمہیں شک میں ڈالے|makes you doubt • إِلَى|کی طرف (جاؤ)|for • مَا|جو|what • لَا|نہیں|does not • يَرِيبُكَ|شک میں ڈالتا|make you doubt ## جو چیز شک میں ڈالے اسے چھوڑ کر وہ لو جو شک میں نہ ڈالے ## Leave what makes you doubt for what does not ## 40 Nawawī #11, Tirmidhi 2518
+إِنَّ|بے شک|indeed • اللّٰهَ|اللہ نے|Allah • كَتَبَ|لازم کیا ہے|has prescribed • الْإِحْسَانَ|احسان|excellence • عَلَى|پر|in • كُلِّ|ہر|every • شَيْءٍ|چیز|thing ## اللہ نے ہر چیز میں احسان کو لازم کیا ہے ## Allah has prescribed excellence in everything ## 40 Nawawī #17, Muslim 1955
+احْفَظِ|حفاظت کرو|guard|امر • اللّٰهَ|اللہ (کے احکام) کی|Allah • يَحْفَظْكَ|وہ تمہاری حفاظت کرے گا|He will guard you|جوابِ امر — مجزوم ## اللہ کا خیال رکھو، وہ تمہارا خیال رکھے گا ## Be mindful of Allah and He will protect you ## 40 Nawawī #19, Tirmidhi 2516
+قُلْ|کہو|say • آمَنْتُ|میں ایمان لایا|I believe • بِاللّٰهِ|اللہ پر|in Allah • ثُمَّ|پھر|then • اسْتَقِمْ|ثابت قدم رہو|be steadfast|امر، باب استفعال ## کہو: میں اللہ پر ایمان لایا، پھر اس پر ثابت قدم رہو ## Say: I believe in Allah, then be steadfast ## 40 Nawawī #21, Muslim 38`;
+LADDER[9]=`الْمَاءُ|پانی|water • طَهُورٌ|پاک کرنے والا ہے|is purifying|فَعُول: مبالغہ ## پانی پاک کرنے والا ہے ## Water is purifying ## Fiqh, simplified wording
+الْوُضُوءُ|وضو|wudu • شَرْطٌ|شرط ہے|is a condition • لِصِحَّةِ|صحیح ہونے کے لیے|for the validity|ص ح ح = درستی • الصَّلَاةِ|نماز کے|of prayer ## وضو نماز کے صحیح ہونے کی شرط ہے ## Wudu is a condition for the validity of prayer ## Fiqh, simplified wording
+الصَّلَوَاتُ|نمازیں|the prayers • الْمَفْرُوضَةُ|فرض|obligatory|اسم مفعول • خَمْسٌ|پانچ ہیں|are five ## فرض نمازیں پانچ ہیں ## The obligatory prayers are five ## Fiqh, simplified wording
+يَجِبُ|واجب ہے|is required • الْغُسْلُ|غسل|ritual bath • مِنَ|سے|after • الْجَنَابَةِ|جنابت|major impurity ## جنابت سے غسل واجب ہے ## Ghusl is required after major impurity ## Fiqh, simplified wording
+يُسَنُّ|سنت ہے|is sunnah|مضارع مجہول • السِّوَاكُ|مسواک|the siwāk • عِنْدَ|وقت|at • الْوُضُوءِ|وضو کے|wudu ## وضو کے وقت مسواک سنت ہے ## Using the siwāk is sunnah at wudu ## Fiqh, simplified wording
+التَّيَمُّمُ|تیمم|tayammum|مصدر باب تفعّل • بَدَلٌ|بدل ہے|is a substitute • عَنِ|کا|for • الْوُضُوءِ|وضو|wudu ## تیمم وضو کا بدل ہے ## Tayammum is a substitute for wudu ## Fiqh, simplified wording
+يَجُوزُ|جائز ہے|is permitted • التَّيَمُّمُ|تیمم|tayammum • عِنْدَ|وقت|when • عَدَمِ|نہ ہونے کے|there is no • الْمَاءِ|پانی|water ## پانی نہ ہونے پر تیمم جائز ہے ## Tayammum is permitted when there is no water ## Fiqh, simplified wording
+الْقِبْلَةُ|قبلہ|the qiblah • هِيَ|وہ|it • الْكَعْبَةُ|کعبہ ہے|is the Kaʿbah ## قبلہ کعبہ ہے ## The qiblah is the Kaʿbah ## Fiqh, simplified wording
+تَجِبُ|واجب ہے|is due • الزَّكَاةُ|زکوٰۃ|zakah • عَلَى|پر|on • مَنْ|اس شخص|whoever • مَلَكَ|مالک ہو|owns • النِّصَابَ|نصاب کا|the niṣāb ## جو نصاب کا مالک ہو اس پر زکوٰۃ واجب ہے ## Zakah is due on whoever owns the niṣāb ## Fiqh, simplified wording
+الصَّوْمُ|روزہ|fasting • فَرْضٌ|فرض ہے|is obligatory • فِي|میں|in • رَمَضَانَ|رمضان|Ramadan ## رمضان میں روزہ فرض ہے ## Fasting is obligatory in Ramadan ## Fiqh, simplified wording
+يُبَاحُ|جائز ہے|is permitted|مضارع مجہول • الْفِطْرُ|روزہ نہ رکھنا|not fasting • لِلْمُسَافِرِ|مسافر کے لیے|for the traveller • وَالْمَرِيضِ|اور مریض|and the sick ## مسافر اور مریض کے لیے روزہ چھوڑنا جائز ہے ## Not fasting is permitted for the traveller and the sick ## Fiqh, simplified wording
+الْحَجُّ|حج|Hajj • فَرْضٌ|فرض ہے|is obligatory • مَرَّةً|ایک بار|once • فِي|میں|in • الْعُمُرِ|عمر|a lifetime ## حج عمر میں ایک بار فرض ہے ## Hajj is obligatory once in a lifetime ## Fiqh, simplified wording
+لَا|نہیں|not • تَصِحُّ|صحیح ہوتی|is valid • الصَّلَاةُ|نماز|prayer • قَبْلَ|پہلے|before • دُخُولِ|داخل ہونے سے|the entry • الْوَقْتِ|وقت کے|of the time ## وقت داخل ہونے سے پہلے نماز صحیح نہیں ہوتی ## Prayer is not valid before its time begins ## Fiqh, simplified wording
+تَبْطُلُ|باطل ہو جاتی ہے|is invalidated • الصَّلَاةُ|نماز|prayer • بِالْكَلَامِ|بات کرنے سے|by speaking ## بات کرنے سے نماز باطل ہو جاتی ہے ## Prayer is invalidated by speaking ## Fiqh, simplified wording
+يُكْرَهُ|مکروہ ہے|is disliked|مضارع مجہول • الْإِسْرَافُ|فضول خرچی|wastefulness|مصدر باب افعال • فِي|میں|with • الْمَاءِ|پانی|water ## پانی میں فضول خرچی مکروہ ہے ## Wasting water is disliked ## Fiqh, simplified wording
+الْأَصْلُ|اصل|the default • فِي|میں|in • الْأَشْيَاءِ|چیزوں|things • الْإِبَاحَةُ|جائز ہونا ہے|is permissibility ## چیزوں میں اصل اباحت (جائز ہونا) ہے ## The default in things is permissibility ## Legal maxim
+الْأُمُورُ|معاملات|matters • بِمَقَاصِدِهَا|اپنے مقاصد کے مطابق ہیں|are by their intentions ## معاملات کا اعتبار ان کے مقاصد سے ہے ## Matters are judged by their intentions ## Legal maxim
+الْيَقِينُ|یقین|certainty • لَا|نہیں|does not • يَزُولُ|زائل ہوتا|go away • بِالشَّكِّ|شک سے|by doubt ## یقین شک سے زائل نہیں ہوتا ## Certainty is not removed by doubt ## Legal maxim
+الْمَشَقَّةُ|مشقت|hardship • تَجْلِبُ|لاتی ہے|brings • التَّيْسِيرَ|آسانی|ease|مصدر باب تفعیل ## مشقت آسانی لاتی ہے ## Hardship brings ease ## Legal maxim
+الضَّرَرُ|نقصان|harm • يُزَالُ|دور کیا جائے گا|is to be removed|مضارع مجہول باب افعال ## نقصان کو دور کیا جائے گا ## Harm is to be removed ## Legal maxim
+الْعَادَةُ|عادت (عرف)|custom • مُحَكَّمَةٌ|فیصلہ کن ہے|is authoritative|اسم مفعول باب تفعیل ## عرف و عادت فیصلہ کن ہے ## Custom is authoritative ## Legal maxim
+الضَّرُورَاتُ|ضرورتیں|necessities • تُبِيحُ|جائز کر دیتی ہیں|make permissible|باب افعال • الْمَحْظُورَاتِ|ممنوع چیزوں کو|prohibitions ## ضرورتیں ممنوع چیزوں کو جائز کر دیتی ہیں ## Necessities make prohibitions permissible ## Legal maxim
+سُتْرَةُ|سترہ|the barrier • الْمُصَلِّي|نمازی کا|of the one praying|اسم فاعل باب تفعیل • سُنَّةٌ|سنت ہے|is sunnah ## نمازی کے لیے سترہ سنت ہے ## A barrier in front of the one praying is sunnah ## Fiqh, simplified wording
+صَلَاةُ|نماز|prayer • الْجَمَاعَةِ|جماعت کی|in congregation • سُنَّةٌ|سنت|sunnah • مُؤَكَّدَةٌ|مؤکدہ ہے|emphasised ## جماعت کی نماز سنت مؤکدہ ہے ## Congregational prayer is an emphasised sunnah ## Ḥanafī, simplified wording
+يَقْصُرُ|قصر کرے|shortens • الْمُسَافِرُ|مسافر|the traveller • الصَّلَاةَ|نماز کو|the prayer • الرُّبَاعِيَّةَ|چار رکعت والی|of four rakʿahs ## مسافر چار رکعت والی نماز قصر کرے ## The traveller shortens the four-rakʿah prayers ## Fiqh, simplified wording
+الْوِتْرُ|وتر|witr • وَاجِبٌ|واجب ہے|is wājib • عِنْدَ|نزدیک|according to • أَبِي|ابو|Abū • حَنِيفَةَ|حنیفہ کے|Ḥanīfah|غیر منصرف ## امام ابو حنیفہ کے نزدیک وتر واجب ہے ## According to Abū Ḥanīfah, witr is wājib ## Ḥanafī position
+أَوْقَاتُ|اوقات|the times • الصَّلَاةِ|نماز کے|of prayer • خَمْسَةٌ|پانچ ہیں|are five ## نماز کے اوقات پانچ ہیں ## The prayer times are five ## Fiqh, simplified wording
+مَنْ|جو|whoever • نَسِيَ|بھول جائے|forgets • صَلَاةً|کوئی نماز|a prayer • فَلْيُصَلِّهَا|تو اسے پڑھ لے|let him pray it|لام امر + ـهَا • إِذَا|جب|when • ذَكَرَهَا|اسے یاد آئے|he remembers it ## جو نماز بھول جائے وہ یاد آنے پر پڑھ لے ## Whoever forgets a prayer should pray it when he remembers ## Bukhari 597, Muslim 684`;
+
+LADDER[10]=`ذَهَبَ|گیا|went • أَحْمَدُ|احمد|Ahmad • إِلَى|کی طرف|to • السُّوقِ|بازار|the market • وَاشْتَرَى|اور خریدا|and bought|باب افتعال • خُبْزًا|روٹی|bread • وَحَلِيبًا|اور دودھ|and milk ## احمد بازار گیا اور روٹی اور دودھ خریدا ## Ahmad went to the market and bought bread and milk
+اسْتَيْقَظْتُ|میں جاگا|I woke up|باب استفعال • مُبَكِّرًا|جلدی|early • وَصَلَّيْتُ|اور میں نے پڑھی|and prayed • الْفَجْرَ|فجر|Fajr • ثُمَّ|پھر|then • قَرَأْتُ|میں نے پڑھا|I read • الْقُرْآنَ|قرآن|the Qur'an ## میں جلدی جاگا، فجر پڑھی، پھر قرآن پڑھا ## I woke early, prayed Fajr, then read the Qur'an
+يُحِبُّ|محبت کرتا ہے|loves • الْمُسْلِمُ|مسلمان|the Muslim • أَخَاهُ|اپنے بھائی سے|his brother • وَيُسَاعِدُهُ|اور اس کی مدد کرتا ہے|and helps him|باب مفاعلہ • عِنْدَ|وقت|at time of • الْحَاجَةِ|ضرورت کے|need ## مسلمان اپنے بھائی سے محبت کرتا ہے اور ضرورت کے وقت اس کی مدد کرتا ہے ## A Muslim loves his brother and helps him in need
+كَانَ|تھا|was • الْجَوُّ|موسم|the weather • حَارًّا|گرم|hot • فَجَلَسْنَا|تو ہم بیٹھ گئے|so we sat • فِي|میں|in • ظِلِّ|سائے|the shade • الشَّجَرَةِ|درخت کے|of the tree ## موسم گرم تھا تو ہم درخت کے سائے میں بیٹھ گئے ## It was hot, so we sat in the shade of the tree
+الْمَدِينَةُ|مدینہ|Madinah • الْمُنَوَّرَةُ|منورہ|the Illuminated • مَدِينَةُ|شہر ہے|is the city • النَّبِيِّ|نبی ﷺ کا|of the Prophet ﷺ ## مدینہ منورہ نبی ﷺ کا شہر ہے ## Madinah is the city of the Prophet ﷺ
+يَدْرُسُ|پڑھتے ہیں|study • الطُّلَّابُ|طلبہ|the students • الْعَرَبِيَّةَ|عربی|Arabic • لِيَفْهَمُوا|تاکہ سمجھیں|so that they understand|لام تعلیل • الْقُرْآنَ|قرآن|the Qur'an • وَالسُّنَّةَ|اور سنت|and the Sunnah ## طلبہ عربی پڑھتے ہیں تاکہ قرآن و سنت کو سمجھیں ## Students study Arabic to understand the Qur'an and Sunnah
+مَنْ|جس نے|whoever • صَبَرَ|صبر کیا|was patient • عَلَى|پر|with • الْعِلْمِ|علم|knowledge • نَالَ|پایا|attained • خَيْرًا|بھلائی|good • كَثِيرًا|بہت|much ## جس نے علم پر صبر کیا اس نے بہت بھلائی پائی ## Whoever is patient with knowledge attains much good
+إِذَا|جب|when • دَخَلْتَ|تم داخل ہو|you enter • الْمَسْجِدَ|مسجد میں|the mosque • فَصَلِّ|تو پڑھو|then pray|امر، ناقص • رَكْعَتَيْنِ|دو رکعتیں|two rakʿahs|تثنیہ ## جب تم مسجد میں داخل ہو تو دو رکعتیں پڑھو ## When you enter the mosque, pray two rakʿahs
+سَافَرَ|سفر کیا|travelled|باب مفاعلہ • الرَّجُلُ|آدمی نے|the man • إِلَى|کی طرف|to • مَكَّةَ|مکہ|Makkah • لِأَدَاءِ|ادا کرنے کے لیے|to perform • الْعُمْرَةِ|عمرہ|ʿumrah ## آدمی نے عمرہ ادا کرنے کے لیے مکہ کا سفر کیا ## The man travelled to Makkah to perform ʿumrah
+قَالَ|کہا|said • الْمُعَلِّمُ|استاد نے|the teacher • لِلطُّلَّابِ|طلبہ سے|to the students • اكْتُبُوا|لکھو|write • مَا|جو|what • تَسْمَعُونَ|تم سنتے ہو|you hear ## استاد نے طلبہ سے کہا: جو سنتے ہو وہ لکھو ## The teacher said to the students: write what you hear
+لَا|نہیں|does not • يَنَامُ|سوتا|sleep • الطَّالِبُ|طالب علم|the student • الْمُجْتَهِدُ|محنتی|diligent • حَتَّى|یہاں تک کہ|until • يُرَاجِعَ|دہرا لے|he reviews|باب مفاعلہ، منصوب • دُرُوسَهُ|اپنے اسباق|his lessons ## محنتی طالب علم اپنے اسباق دہرائے بغیر نہیں سوتا ## The diligent student does not sleep until he reviews his lessons
+أَكْرِمِ|عزت کرو|honour|امر باب افعال • الضَّيْفَ|مہمان کی|the guest • فَإِنَّ|کیونکہ|for indeed • إِكْرَامَ|عزت کرنا|honouring • الضَّيْفِ|مہمان کی|the guest • مِنَ|میں سے ہے|is part of • الْإِيمَانِ|ایمان|faith ## مہمان کی عزت کرو کیونکہ مہمان کی عزت ایمان کا حصہ ہے ## Honour the guest, for honouring the guest is part of faith
+قَرَأْتُ|میں نے پڑھی|I read • كِتَابًا|ایک کتاب|a book • مُفِيدًا|مفید|useful|اسم فاعل باب افعال • عَنْ|کے بارے میں|about • سِيرَةِ|سیرت|the life • النَّبِيِّ|نبی ﷺ کی|of the Prophet ﷺ ## میں نے نبی ﷺ کی سیرت پر ایک مفید کتاب پڑھی ## I read a useful book about the Prophet's life ﷺ
+إِنَّ|بے شک|indeed • الصِّدْقَ|سچ|truthfulness • يَهْدِي|رہنمائی کرتا ہے|leads • إِلَى|کی طرف|to • الْبِرِّ|نیکی|righteousness • وَإِنَّ|اور بے شک|and indeed • الْبِرَّ|نیکی|righteousness • يَهْدِي|لے جاتی ہے|leads • إِلَى|کی طرف|to • الْجَنَّةِ|جنت|Paradise ## سچ نیکی کی طرف لے جاتا ہے اور نیکی جنت کی طرف ## Truthfulness leads to righteousness and righteousness leads to Paradise ## Bukhari 6094, Muslim 2607
+إِنَّ|بے شک|indeed • اللّٰهَ|اللہ|Allah • لَا|نہیں|does not • يَنْظُرُ|دیکھتا|look • إِلَى|کی طرف|at • صُوَرِكُمْ|تمہاری صورتوں|your forms • وَأَمْوَالِكُمْ|اور تمہارے مالوں|and your wealth • وَلٰكِنْ|لیکن|but • يَنْظُرُ|دیکھتا ہے|He looks • إِلَى|کی طرف|at • قُلُوبِكُمْ|تمہارے دلوں|your hearts • وَأَعْمَالِكُمْ|اور تمہارے اعمال|and your deeds ## اللہ تمہاری صورتوں اور مالوں کو نہیں بلکہ تمہارے دلوں اور اعمال کو دیکھتا ہے ## Allah does not look at your forms and wealth, but at your hearts and deeds ## Muslim 2564
+حَدَّثَنَا|ہم سے بیان کیا|narrated to us|باب تفعیل — اسناد کا لفظ • مَالِكٌ|مالک نے|Mālik • عَنْ|سے|from • نَافِعٍ|نافع|Nāfiʿ • عَنِ|سے|from • ابْنِ|ابن|Ibn • عُمَرَ|عمر|ʿUmar|غیر منصرف ## ہم سے مالک نے نافع سے، انہوں نے ابن عمر سے بیان کیا ## Mālik narrated to us from Nāfiʿ from Ibn ʿUmar ## Isnād pattern (illustration)
+الْعِلْمُ|علم|knowledge • بِلَا|بغیر|without • عَمَلٍ|عمل کے|action • كَالشَّجَرِ|درخت کی طرح ہے|is like a tree • بِلَا|بغیر|without • ثَمَرٍ|پھل کے|fruit ## عمل کے بغیر علم بے پھل درخت کی طرح ہے ## Knowledge without action is like a tree without fruit ## Arabic saying
+مَنْ|جس نے|whoever • جَدَّ|کوشش کی|strives • وَجَدَ|اس نے پایا|finds • وَمَنْ|اور جس نے|and whoever • زَرَعَ|بویا|sows • حَصَدَ|اس نے کاٹا|reaps ## جس نے کوشش کی اس نے پایا، اور جس نے بویا اس نے کاٹا ## Whoever strives finds, and whoever sows reaps ## Arabic proverb
+الْوَقْتُ|وقت|time • كَالسَّيْفِ|تلوار کی طرح ہے|is like a sword • إِنْ|اگر|if • لَمْ|نہ|not • تَقْطَعْهُ|تم نے اسے کاٹا|you cut it • قَطَعَكَ|وہ تمہیں کاٹ دے گا|it cuts you ## وقت تلوار کی طرح ہے، اگر تم نے اسے نہ کاٹا تو وہ تمہیں کاٹ دے گا ## Time is like a sword: if you do not cut it, it cuts you ## Arabic proverb
+يُسْتَحَبُّ|مستحب ہے|is recommended|مضارع مجہول باب استفعال • تَعْجِيلُ|جلدی کرنا|hastening • الْمَغْرِبِ|مغرب میں|Maghrib • وَتَأْخِيرُ|اور تاخیر کرنا|and delaying • الْعِشَاءِ|عشاء میں|ʿIshāʾ ## مغرب میں جلدی اور عشاء میں تاخیر مستحب ہے ## It is recommended to hasten Maghrib and delay ʿIshāʾ ## Ḥanafī, simplified wording
+فَرْضُ|فرض|the obligation • الْغُسْلِ|غسل کا|of ghusl • الْمَضْمَضَةُ|کلی کرنا|rinsing the mouth • وَالِاسْتِنْشَاقُ|اور ناک میں پانی ڈالنا|and rinsing the nose • وَغَسْلُ|اور دھونا|and washing • سَائِرِ|تمام|the whole • الْبَدَنِ|بدن کا|body ## غسل کا فرض: کلی کرنا، ناک میں پانی ڈالنا اور پورا بدن دھونا ## The obligations of ghusl: rinsing the mouth and nose and washing the whole body ## Mukhtaṣar al-Qudūrī (Ḥanafī)
+فَفَرْضُ|پس فرض|so the obligation • الطَّهَارَةِ|طہارت کا|of purification • غَسْلُ|دھونا ہے|is washing • الْأَعْضَاءِ|اعضاء کا|the limbs • الثَّلَاثَةِ|تین|three • وَمَسْحُ|اور مسح|and wiping • الرَّأْسِ|سر کا|the head ## طہارت (وضو) کا فرض تین اعضاء کا دھونا اور سر کا مسح ہے ## The obligation of purification is washing three limbs and wiping the head ## Mukhtaṣar al-Qudūrī (Ḥanafī)
+وَسُنَنُ|اور سنتیں|and the sunnahs • الطَّهَارَةِ|طہارت کی|of purification • غَسْلُ|دھونا|washing • الْيَدَيْنِ|دونوں ہاتھوں کا|the hands • قَبْلَ|پہلے|before • إِدْخَالِهِمَا|ان کو ڈالنے سے|putting them • الْإِنَاءَ|برتن میں|into the vessel • وَتَسْمِيَةُ|اور نام لینا|and saying the name • اللّٰهِ|اللہ کا|of Allah • وَالسِّوَاكُ|اور مسواک|and the siwāk ## وضو کی سنتیں: برتن میں ڈالنے سے پہلے ہاتھ دھونا، بسم اللہ پڑھنا اور مسواک ## The sunnahs of wudu: washing the hands before putting them in the vessel, saying Allah's name, and the siwāk ## Mukhtaṣar al-Qudūrī (Ḥanafī, abridged)
+يَا|اے|O • أَيُّهَا|وہ لوگو|you • الَّذِينَ|جو|who • آمَنُوا|ایمان لائے ہو|believe • إِذَا|جب|when • قُمْتُمْ|تم اٹھو|you rise • إِلَى|کے لیے|for • الصَّلَاةِ|نماز|prayer • فَاغْسِلُوا|تو دھو لو|then wash • وُجُوهَكُمْ|اپنے چہروں کو|your faces ## اے ایمان والو! جب نماز کے لیے اٹھو تو اپنے چہرے دھو لو ## O you who believe, when you rise for prayer, wash your faces ## Qur'an 5:6 (part)
+أَيْنَ|کہاں|where • تَعْمَلُ؟|تم کام کرتے ہو؟|do you work? • أَعْمَلُ|میں کام کرتا ہوں|I work • فِي|میں|at • الْجَامِعَةِ|یونیورسٹی|the university • وَأُدَرِّسُ|اور پڑھاتا ہوں|and I teach|باب تفعیل • فِي|میں|in • الْمَسَاءِ|شام|the evening ## تم کہاں کام کرتے ہو؟ میں یونیورسٹی میں کام کرتا ہوں اور شام کو پڑھاتا ہوں ## Where do you work? I work at the university and teach in the evening
+ذَهَبْنَا|ہم گئے|we went • إِلَى|کی طرف|to • الْمَسْجِدِ|مسجد|the mosque • يَوْمَ|دن|on the day of • الْجُمُعَةِ|جمعہ کے|Friday • وَاسْتَمَعْنَا|اور ہم نے غور سے سنا|and listened|باب افتعال • إِلَى|کو|to • الْخُطْبَةِ|خطبہ|the sermon ## ہم جمعہ کے دن مسجد گئے اور خطبہ سنا ## We went to the mosque on Friday and listened to the sermon
+تَكُونُ|ہو گا|will be • السَّمَاءُ|آسمان|the sky • غَائِمَةً|ابر آلود|cloudy • غَدًا|کل|tomorrow • مَعَ|ساتھ|with • أَمْطَارٍ|بارش کے|rain • خَفِيفَةٍ|ہلکی|light ## کل آسمان ابر آلود ہو گا اور ہلکی بارش ہو گی ## The sky will be cloudy tomorrow with light rain ## Modern Arabic (weather)
+افْتُتِحَ|افتتاح ہوا|was opened|ماضی مجہول باب افتعال • مَعْرِضُ|میلے کا|the fair • الْكِتَابِ|کتاب|book • فِي|میں|in • الْمَدِينَةِ|شہر|the city • أَمْسِ|کل|yesterday ## کل شہر میں کتاب میلے کا افتتاح ہوا ## The book fair opened in the city yesterday ## Modern Arabic (news)`;
 /* ===== ENGINE: conjugation, transliteration, text utilities, SRS ===== */
 const FA='\u064E',DA='\u064F',KA='\u0650',SK='\u0652',SH='\u0651';
 const VOW={a:FA,i:KA,u:DA};
@@ -1143,6 +1444,18 @@ const unseen=()=>CARDS.filter(c=>!live(c.id));
 const newLeft=()=>Math.max(0,Math.min(S.settings.newPerDay-(T().newN||0),unseen().length));
 const TAGN={p:'particle / pronoun',n:'noun',v:'verb',a:'adjective',f:'fiqh term',s:'spoken phrase',r:'from reading'};
 
+/* ===== reading ladder ===== */
+const LV_OLD={fatiha:7,ikhlas:7,asr:7,'f-sihha':9,'f-wudu':9,'f-salah':9,'f-naqd':9,'f-shurut':9,'f-faraid':9,'u-simple':10};
+const LTEXTS=[];
+for(let l=1;l<=10;l++){LADDER[l].split('\n').filter(x=>x.trim()).forEach((ln,i)=>{const p=ln.split(' ## ');
+ LTEXTS.push({id:'g'+l+'-'+(i+1),kind:'',lv:l,title:p[2].trim(),titleUr:p[1].trim(),tu:p[1].trim(),te:p[2].trim(),src:(p[3]||'').trim(),lines:[p[0].split(' • ').map(w=>w.split('|').map(x=>x.trim()))]})})}
+TEXTS.forEach(t=>{t.lv=LV_OLD[t.id]||(t.kind==='Hadith'?8:7)});
+const ALLT=[];for(let l=1;l<=10;l++){ALLT.push(...LTEXTS.filter(t=>t.lv===l),...TEXTS.filter(t=>t.lv===l))}
+const TX=id=>ALLT.find(t=>t.id===id);
+const isRead=t=>!!S.textsRead[t.id];
+function nextText(after){const i=after?ALLT.findIndex(t=>t.id===after):-1;for(let j=i+1;j<ALLT.length;j++)if(!isRead(ALLT[j]))return ALLT[j];return ALLT.find(t=>!isRead(t))||ALLT[0]}
+function lvStats(l){const a=ALLT.filter(t=>t.lv===l);return {n:a.length,r:a.filter(isRead).length}}
+
 /* ===== session plan ===== */
 function plan(){const m=S.settings.minutes,P={30:[6,8,6,6,4],45:[8,10,12,8,7],60:[10,14,16,12,8]}[m]||[8,10,12,8,7];const L=curLesson();const t=T();
  const revGoal=m===30?15:m===60?30:20,dr=m===30?10:m===60?20:15,out=m===30?3:5;
@@ -1367,15 +1680,22 @@ function testOk(q,i){if(q.k==='rec'||q.k==='prod')return !!q.q.opts[i].ok;if(q.k
 VIEWS.read=()=>{
  if(RR.q){quranView();return}
  if(!RR.open){const kinds=[...new Set(TEXTS.map(t=>t.kind))];
-  $('#view').innerHTML=`<h2>Read <span class="ur" style="font-size:.6em">مطالعہ</span></h2><p class="mute">Tap any word for its meaning. Read once with meanings, then switch on <b>Test me</b> and read again without them.</p>${quranCard()}<h3 style="margin-top:22px">Hand-checked texts with grammar notes</h3>${kinds.map(k=>`<h4 style="margin:16px 0 8px">${esc(k)}</h4><div class="list">${TEXTS.filter(t=>t.kind===k).map(t=>`<button class="li" data-act="ropen" data-arg="${t.id}"><span><span class="dot ${S.textsRead[t.id]?'ok':''}"></span> <b>${esc(t.title)}</b> · <span class="ur small">${esc(t.titleUr)}</span>${t.src?`<br><span class="small mute">${esc(t.src)}</span>`:''}</span><span class="small mute">${S.textsRead[t.id]?'read '+S.textsRead[t.id]+'×':'›'}</span></button>`).join('')}</div>`).join('')}`;return}
- const t=TEXTS.find(x=>x.id===RR.open);const sh=S.settings.show;
+  const nx=nextText();
+  let h=`<h2>Read <span class="ur" style="font-size:.6em">مطالعہ</span></h2><p class="mute">${ALLT.length} graded texts, from two-word sentences to unvowelled fiqh prose, plus the whole Qur'an. Tap any word for its meaning. Read once with meanings, then again with <b>Test me</b>.</p>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Reading ladder</h3><button class="btn gold" data-act="ropen" data-arg="${nx.id}">Next text: Level ${nx.lv} ›</button></div>
+  <div class="list" style="margin-top:12px">${LADDER_META.slice(1).map((m,i)=>{const l=i+1,st=lvStats(l),open=RR.lv===l;return `<div><button class="li" data-act="rlv" data-arg="${l}"><span><b>Level ${l} · ${esc(m.t)}</b> <span class="ur small">${esc(m.tu)}</span><br><span class="small mute">${esc(m.focus)}</span><div class="bar" style="margin-top:6px;max-width:320px"><i style="width:${Math.round(100*st.r/st.n)}%"></i></div></span><span class="small mute">${st.r}/${st.n} ${open?'▾':'›'}</span></button>
+   ${open?`<div class="list" style="margin:8px 0 8px 14px">${ALLT.filter(t=>t.lv===l).map(t=>`<button class="li" data-act="ropen" data-arg="${t.id}"><span><span class="dot ${isRead(t)?'ok':''}"></span> <span class="ar" style="font-size:1.25em">${esc(t.lines[0].map(w=>w[0]).join(' ').slice(0,60))}${t.lines.length>1||t.lines[0].map(w=>w[0]).join(' ').length>60?'…':''}</span><br><span class="small">${esc(t.title)}</span>${t.src?` <span class="small mute">· ${esc(t.src)}</span>`:''}</span><span class="small mute">${isRead(t)?S.textsRead[t.id]+'×':'›'}</span></button>`).join('')}</div>`:''}</div>`}).join('')}</div></div>
+  <div style="margin-top:16px">${quranCard()}</div>`;
+  $('#view').innerHTML=h;return}
+ const t=TX(RR.open);const sh=S.settings.show;
  const allTxt=t.lines.map(l=>l.map(w=>w[0]).join(' ')).join(' ۝ ');
  $('#view').innerHTML=`<button class="btn sm" data-act="rclose">← All texts</button>
- <div class="card" style="margin-top:12px"><span class="pill">${esc(t.kind)}</span>${t.src?` <span class="small mute">${esc(t.src)}</span>`:''}<h2 style="margin-top:8px">${esc(t.title)}</h2><p class="ur">${esc(t.titleUr)}</p>
- <div class="row"><button class="btn sm ${RR.har?'pri':''}" data-act="rhar">Ḥarakāt ${RR.har?'on':'off'}</button><button class="btn sm ${RR.gl&&!RR.test?'pri':''}" data-act="rgl">Meanings ${RR.gl&&!RR.test?'shown':'hidden'}</button><button class="btn sm ${RR.test?'gold':''}" data-act="rtest">Test me</button><button class="btn sm" data-say="${esc(allTxt.replace(/ ۝ /g,'، '))}" data-lang="ar">${IC.spk} Play all</button></div>
+ <div class="card" style="margin-top:12px"><span class="pill">Level ${t.lv} · ${esc(LADDER_META[t.lv].t)}</span>${t.kind?` <span class="pill">${esc(t.kind)}</span>`:''}${t.src?` <span class="small mute">${esc(t.src)}</span>`:''}${t.tu?'':`<h2 style="margin-top:8px">${esc(t.title)}</h2><p class="ur">${esc(t.titleUr)}</p>`}
+ <div class="row" style="margin-top:10px"><button class="btn sm ${RR.har?'pri':''}" data-act="rhar">Ḥarakāt ${RR.har?'on':'off'}</button><button class="btn sm ${RR.gl&&!RR.test?'pri':''}" data-act="rgl">Meanings ${RR.gl&&!RR.test?'shown':'hidden'}</button><button class="btn sm ${RR.test?'gold':''}" data-act="rtest">Test me</button><button class="btn sm" data-say="${esc(allTxt.replace(/ ۝ /g,'، '))}" data-lang="ar">${IC.spk} Play all</button></div>
  ${t.lines.map((l,li)=>`<div class="line"><div class="words">${l.map((w,wi)=>`<button class="w ${RR.known&&RR.known[li+'-'+wi]?'known':''}" data-act="rword" data-arg="${li}-${wi}"><span class="ar">${esc(RR.har?w[0]:w[0].replace(HARAKAT,''))}</span>${RR.gl&&!RR.test?`${sh.ur?`<span class="gu">${esc(w[1])}</span>`:''}${sh.en?`<span class="g">${esc(w[2])}</span>`:''}`:''}</button>`).join('')}${sayB(l.map(w=>w[0]).join(' '),'ar','Play line')}</div></div>`).join('')}
- <div class="row" style="margin-top:16px"><button class="btn pri" data-act="rdone">I've read it — count it</button><span class="small mute">${RR.test?'In test mode, tap a word you didn\'t know to see it and mark it for review.':''}</span></div></div>`};
-function wordFromText(li,wi){const t=TEXTS.find(x=>x.id===RR.open);const w=t.lines[li][wi];
+${t.tu&&!RR.test?`<div class="fb" style="background:var(--bg);margin-top:12px"><b>Translation</b>${gloss({ur:t.tu,en:t.te})}</div>`:''}
+ <div class="row" style="margin-top:16px"><button class="btn pri" data-act="rdone">I've read it — next text ›</button><button class="btn" data-act="rskip">Skip ›</button><span class="small mute">${RR.test?'In test mode, tap a word you didn\'t know to see it and mark it for review.':''}</span></div></div>`};
+function wordFromText(li,wi){const t=TX(RR.open);const w=t.lines[li][wi];
  if(RR.test){RR.known=RR.known||{};RR.known[li+'-'+wi]=1}
  const vk=VOCAB.find(v=>strip(v[0])===strip(w[0])||strip(w[0]).replace(/^(و|ف|ب|ل)/,'').replace(/^ال/,'')===strip(v[0]).replace(/^ال/,''));
  const id='c'+hid(w[0]);const inDeck=!!CMAP[id]||(vk&&CMAP['v'+hid(vk[0])]);
@@ -1416,7 +1736,7 @@ function quranCard(){
 function quranView(){const c=QC&&QC[QR.ch-1];const sh=S.settings.show;
  let h=`<button class="btn sm" data-act="qclose">← All texts</button><div class="card" style="margin-top:12px"><span class="pill">Qur'an · Sūrah ${QR.ch}</span>${c?` <span class="small mute">${c.n} āyāt · ${c.pl==='makkah'?'Makkī':'Madanī'}</span>`:''}
  <h2 style="margin-top:8px">${c?esc(c.en):'Sūrah '+QR.ch} <span class="ar" style="font-size:.9em">${c?esc(c.ar):''}</span></h2>${c?`<p class="ur">${esc(c.ur)}</p>`:''}
- <div class="row"><button class="btn sm ${RR.har?'pri':''}" data-act="rhar">Ḥarakāt ${RR.har?'on':'off'}</button><button class="btn sm ${RR.gl&&!RR.test?'pri':''}" data-act="rgl">Meanings ${RR.gl&&!RR.test?'shown':'hidden'}</button><button class="btn sm ${RR.test?'gold':''}" data-act="rtest">Test me</button><button class="btn sm ${qPlay?'gold':''}" data-act="qplayall">${IC.spk} ${qPlay?'Stop recitation':'Recite from here'}</button></div>`;
+ <div class="row" style="margin-top:10px"><button class="btn sm ${RR.har?'pri':''}" data-act="rhar">Ḥarakāt ${RR.har?'on':'off'}</button><button class="btn sm ${RR.gl&&!RR.test?'pri':''}" data-act="rgl">Meanings ${RR.gl&&!RR.test?'shown':'hidden'}</button><button class="btn sm ${RR.test?'gold':''}" data-act="rtest">Test me</button><button class="btn sm ${qPlay?'gold':''}" data-act="qplayall">${IC.spk} ${qPlay?'Stop recitation':'Recite from here'}</button></div>`;
  if(QR.ch!==1&&QR.ch!==9)h+=`<p class="ar" style="text-align:center;font-size:calc(1.9em*var(--ar));margin:14px 0 0">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`;
  h+=QR.verses.map((v,vi)=>`<div class="line ayah ${qPlay&&qPlay.vi===vi?'playing':''}" id="ay${vi}"><div class="words">${v.words.map((w,wi)=>`<button class="w ${RR.known&&RR.known[vi+'-'+wi]?'known':''}" data-act="qword" data-arg="${vi}-${wi}"><span class="ar">${esc(RR.har?w.ar:w.ar.replace(QMARKS,''))}</span>${RR.gl&&!RR.test?`${sh.ur?`<span class="gu">${esc(w.ur)}</span>`:''}${sh.en?`<span class="g">${esc(w.en)}</span>`:''}`:''}</button>`).join('')}<span class="vn">${v.n}</span><button class="say" data-act="qplay" data-arg="${vi}" aria-label="Recite āyah ${v.n}" title="Recite āyah ${v.n}">${IC.spk}</button></div>
  ${RR.test?'':`<div class="tlx">${sh.ur&&v.tur?`<p class="ur">${esc(v.tur)}</p>`:''}${sh.ru&&v.tru?`<p class="ru">${esc(v.tru)}</p>`:''}${sh.en&&v.ten?`<p>${esc(v.ten)}</p>`:''}</div>`}</div>`).join('');
@@ -1519,7 +1839,7 @@ function applyPrefs(){document.documentElement.style.setProperty('--ar',S.settin
 /* ===== actions ===== */
 const A={
  more:()=>sheet(`<h3>More</h3><div class="list">${NAV.slice(4).map(n=>`<a class="li" href="#${n[0]}" style="text-decoration:none;color:inherit"><span>${n[1]} · <span class="ur small">${n[2]}</span></span><span>›</span></a>`).join('')}</div>`),
- step:a=>{if(a==='lesson'){go('learn',{tab:'lessons',open:curLesson().id});return}if(a==='read'){RR.open=null;RR.q=false;go('read');return}if(a==='out'){PR.wq=null;go(Math.random()<.5?'speak':'practice',Math.random()<.5?'write':'sent');return}PR.tenses=null;go('practice',a)},
+ step:a=>{if(a==='lesson'){go('learn',{tab:'lessons',open:curLesson().id});return}if(a==='read'){const t=nextText();RR.q=false;RR.open=t.id;RR.har=t.lv<10;RR.test=false;RR.known={};go('read');return}if(a==='out'){PR.wq=null;go(Math.random()<.5?'speak':'practice',Math.random()<.5?'write':'sent');return}PR.tenses=null;go('practice',a)},
  ltab:a=>{LR.tab=a;LR.open=null;render()},lopen:a=>{LR.open=a;render();scrollTo(0,0)},lclose:()=>{LR.open=null;render()},
  ldone:a=>{S.lessons[a]=ymd();bump('lesson');upd('nahw',true,0.5);render();toast('Lesson complete')},
  ldrill:a=>{const L=LESSONS.find(l=>l.id===a);if(!S.lessons[a]&&T().lesson<1)bump('lesson');S.lessons[a]=S.lessons[a]||ymd();saveState();if(L.drill.gaps){go('practice','gaps');return}PR.stage=L.drill.stage;PR.tenses=L.drill.tenses||null;PR.cq=null;go('practice','conj')},
@@ -1545,7 +1865,7 @@ const A={
  tstart:()=>{PR._stage=PR.stage;PR.test=makeTest();testView()},
  tans:a=>{const T_=PR.test;if(T_.ans!==null)return;T_.ans=+a;const q=T_.qs[T_.i];const ok=testOk(q,+a);T_.res.push({s:q.skill,ok});testView()},
  tnext:()=>{PR.test.i++;PR.test.ans=null;testView()},tdone:()=>{PR.test=null;testView()},
- ropen:a=>{RR.q=false;qStop();RR.open=a;RR.har=TEXTS.find(t=>t.id===a).kind!=='No ḥarakāt';RR.test=false;RR.known={};render();scrollTo(0,0)},rclose:()=>{RR.open=null;RR.q=false;render()},
+ ropen:a=>{RR.q=false;qStop();RR.open=a;RR.har=TX(a).lv<10;RR.test=false;RR.known={};render();scrollTo(0,0)},rclose:()=>{RR.open=null;RR.q=false;render()},
  rhar:()=>{RR.har=!RR.har;VIEWS.read()},
  qopen:a=>qOpen(a),qclose:()=>{qStop();RR.q=false;render()},qmore:()=>qLoad(),
  qplay:a=>{const vi=+a;if(qPlay&&qPlay.vi===vi&&!qPlay.all){qStop();VIEWS.read();return}qPlayFrom(vi,false)},
@@ -1556,8 +1876,10 @@ const A={
  qdone:()=>{const k='q'+QR.ch;S.textsRead[k]=(S.textsRead[k]||0)+1;S.quran={ch:QR.ch,n:QR.verses[QR.verses.length-1].n};bump('read');upd('context',true,RR.test?1.5:0.8);upd('vocab',true,0.3);toast('Counted — well done')},
  qsearch:(a,el)=>{RR.qs=el.value;const st=el.selectionStart;VIEWS.read();const n=$('#qsearch');if(n){n.focus();try{n.setSelectionRange(st,st)}catch(e){}}},rgl:()=>{RR.gl=!RR.gl;RR.test=false;VIEWS.read()},rtest:()=>{RR.test=!RR.test;RR.known={};VIEWS.read()},
  rword:a=>{const [l,w]=a.split('-').map(Number);wordFromText(l,w)},
- radd:a=>{const [l,w]=a.split('-').map(Number);const t=TEXTS.find(x=>x.id===RR.open);const x=t.lines[l][w];const c={id:'c'+hid(x[0]),ar:x[0],ur:x[1],en:x[2],ru:'',tag:'r',note:x[3]||''};S.custom.push(c);buildCards();saveState();sheet(false);toast('Added to your flashcards')},
- rdone:()=>{const t=TEXTS.find(x=>x.id===RR.open);S.textsRead[t.id]=(S.textsRead[t.id]||0)+1;bump('read');const k=t.kind==='Hadith'?'hadith':t.kind==='Fiqh'?'fiqh':'context';upd(k,true,RR.test?1.5:0.8);if(t.kind==='No ḥarakāt')upd('context',true,1);toast('Counted — well done');RR.open=null;render()},
+ radd:a=>{const [l,w]=a.split('-').map(Number);const t=TX(RR.open);const x=t.lines[l][w];const c={id:'c'+hid(x[0]),ar:x[0],ur:x[1],en:x[2],ru:'',tag:'r',note:x[3]||''};S.custom.push(c);buildCards();saveState();sheet(false);toast('Added to your flashcards')},
+ rdone:()=>{const t=TX(RR.open);S.textsRead[t.id]=(S.textsRead[t.id]||0)+1;bump('read');const k=(t.lv===8||t.kind==='Hadith')?'hadith':(t.lv===9||t.kind==='Fiqh')?'fiqh':'context';upd(k,true,RR.test?1.5:0.8);if(t.lv===10)upd('context',true,1);if(t.lv<=6)upd('nahw',true,0.4);toast('Counted — well done');A.ropen(nextText(t.id).id)},
+ rskip:()=>A.ropen(nextText(RR.open).id),
+ rlv:a=>{RR.lv=RR.lv===+a?null:+a;VIEWS.read()},
  sptab:a=>{SP.tab=a;SP.i=0;SP.heard='';SP.model=false;VIEWS.speak()},
  sprec:()=>startDict(),spself:()=>{bump('out');upd('speaking',true,0.6);SP.i++;SP.heard='';VIEWS.speak();toast('Counted')},
  spnext:()=>{SP.i++;SP.heard='';SP.model=false;VIEWS.speak()},
